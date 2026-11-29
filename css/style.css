@@ -517,6 +517,7 @@ html.app-booting .app-shell {
 #view-showings {
   align-self: flex-start;
   margin: 0 auto;
+  padding-top: 13px;
 }
 
 .stage-panel.is-entering {
@@ -1192,6 +1193,11 @@ html.app-booting .app-shell {
     padding: 20px 14px 20px;
     align-items: flex-start;
     -webkit-overflow-scrolling: touch;
+  }
+
+  #view-creators,
+  #view-showings {
+    padding-top: 8px;
   }
 
   .about-grid {
