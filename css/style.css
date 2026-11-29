@@ -513,6 +513,12 @@ html.app-booting .app-shell {
   margin: auto;
 }
 
+#view-creators,
+#view-showings {
+  align-self: flex-start;
+  margin: 0 auto;
+}
+
 .stage-panel.is-entering {
   animation: panelReveal 180ms var(--ease-out) both;
 }
