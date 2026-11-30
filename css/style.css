@@ -496,9 +496,9 @@ html.app-booting .app-shell {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 30px 24px 20px;
+  padding: 30px 24px 0;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -508,6 +508,7 @@ html.app-booting .app-shell {
 }
 
 .stage-panel {
+  flex: 0 0 auto;
   width: 100%;
   max-width: var(--container-max);
   margin: auto;
@@ -515,9 +516,8 @@ html.app-booting .app-shell {
 
 #view-creators,
 #view-showings {
-  align-self: flex-start;
-  margin: 0 auto;
-  padding-top: 8px;
+  margin: 0 auto auto;
+  padding: 8px 0 12px;
 }
 
 .stage-panel.is-entering {
@@ -976,7 +976,8 @@ html.app-booting .app-shell {
 /* Quiet Footer with Single Contact Email */
 .site-footer {
   flex: 0 0 auto;
-  padding: 8px 24px 16px;
+  width: 100%;
+  padding: 16px 0 16px;
 }
 
 .footer-inner {
@@ -1190,14 +1191,13 @@ html.app-booting .app-shell {
   }
 
   .stage-viewport {
-    padding: 20px 14px 20px;
-    align-items: flex-start;
+    padding: 20px 14px 0;
     -webkit-overflow-scrolling: touch;
   }
 
   #view-creators,
   #view-showings {
-    padding-top: 5px;
+    padding: 5px 0 10px;
   }
 
   .about-grid {
@@ -1264,7 +1264,7 @@ html.app-booting .app-shell {
   }
 
   .site-footer {
-    padding: 8px 14px 12px;
+    padding: 14px 0 12px;
   }
 
   .site-toast {
