@@ -162,6 +162,98 @@
   "showings": {
     "items": [
       {
+        "id": "news-1796054179091",
+        "visible": true,
+        "photo": "",
+        "photoLink": "",
+        "video": "",
+        "dateLabel": {
+          "en": "2027",
+          "ru": "2027"
+        },
+        "city": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "title": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "description": {
+          "en": "TESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTEST",
+          "ru": ""
+        }
+      },
+      {
+        "id": "news-1796054178059",
+        "visible": true,
+        "photo": "",
+        "photoLink": "",
+        "video": "",
+        "dateLabel": {
+          "en": "2027",
+          "ru": "2027"
+        },
+        "city": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "title": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "description": {
+          "en": "TEST",
+          "ru": ""
+        }
+      },
+      {
+        "id": "news-1796054177250",
+        "visible": true,
+        "photo": "",
+        "photoLink": "",
+        "video": "https://youtu.be/hB2iRJALrGc",
+        "dateLabel": {
+          "en": "2027",
+          "ru": "2027"
+        },
+        "city": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "title": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "description": {
+          "en": "TEST",
+          "ru": ""
+        }
+      },
+      {
+        "id": "news-1796054176362",
+        "visible": true,
+        "photo": "",
+        "photoLink": "",
+        "video": "",
+        "dateLabel": {
+          "en": "2027",
+          "ru": "2027"
+        },
+        "city": {
+          "en": "",
+          "ru": ""
+        },
+        "title": {
+          "en": "",
+          "ru": ""
+        },
+        "description": {
+          "en": "",
+          "ru": ""
+        }
+      },
+      {
         "id": "script-2026",
         "visible": true,
         "dateLabel": {
