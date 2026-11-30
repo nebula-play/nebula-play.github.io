@@ -162,6 +162,75 @@
   "showings": {
     "items": [
       {
+        "id": "news-1796054460180",
+        "visible": true,
+        "photo": "",
+        "photoLink": "",
+        "video": "",
+        "dateLabel": {
+          "en": "2027",
+          "ru": "2027"
+        },
+        "city": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "title": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "description": {
+          "en": "TEST",
+          "ru": ""
+        }
+      },
+      {
+        "id": "news-1796054459724",
+        "visible": true,
+        "photo": "",
+        "photoLink": "",
+        "video": "",
+        "dateLabel": {
+          "en": "2027",
+          "ru": "2027"
+        },
+        "city": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "title": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "description": {
+          "en": "TEST",
+          "ru": ""
+        }
+      },
+      {
+        "id": "news-1796054459364",
+        "visible": true,
+        "photo": "",
+        "photoLink": "",
+        "video": "",
+        "dateLabel": {
+          "en": "2027",
+          "ru": "2027"
+        },
+        "city": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "title": {
+          "en": "TEST",
+          "ru": ""
+        },
+        "description": {
+          "en": "TEST",
+          "ru": ""
+        }
+      },
+      {
         "id": "news-1796054179091",
         "visible": true,
         "photo": "",
@@ -241,15 +310,15 @@
           "ru": "2027"
         },
         "city": {
-          "en": "",
+          "en": "TEST",
           "ru": ""
         },
         "title": {
-          "en": "",
+          "en": "TEST",
           "ru": ""
         },
         "description": {
-          "en": "",
+          "en": "TEST",
           "ru": ""
         }
       },
