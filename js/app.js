@@ -153,6 +153,7 @@
   var appData = FALLBACK_CONTENT;
   var currentLang = "en";
   var currentView = "overview";
+  var activeShowingKey = null;
   var toastTimer = null;
   var cachedPanels = null;
   var cachedNavTabs = null;
@@ -441,6 +442,15 @@
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
 
+    if (viewId !== "showings") {
+      var showingsRoot = byId("showings-list");
+      if (showingsRoot) {
+        showingsRoot.querySelectorAll("video").forEach(function (v) {
+          if (!v.paused) v.pause();
+        });
+      }
+    }
+
     if (window.NebulaBackground && typeof window.NebulaBackground.setViewPhase === "function") {
       window.NebulaBackground.setViewPhase(VIEW_ORDER.indexOf(viewId));
     }
@@ -641,6 +651,23 @@
     list.replaceChildren(frag);
   }
 
+  function createShowingChevronSvg() {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M3.5 6L8 10.5L12.5 6");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "1.6");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+    return svg;
+  }
+
   function renderShowings(lang) {
     var showings = appData.showings || FALLBACK_CONTENT.showings;
     var labels = (appData.ui && appData.ui.labels) || FALLBACK_CONTENT.ui.labels;
@@ -659,121 +686,285 @@
       return;
     }
 
-    items.forEach(function (item) {
+    var itemKeys = items.map(function (item, idx) {
+      return item.id ? String(item.id) : ("idx-" + idx);
+    });
+    if (activeShowingKey === null || (activeShowingKey !== "__none__" && itemKeys.indexOf(activeShowingKey) === -1)) {
+      activeShowingKey = itemKeys[0];
+    }
+
+    var records = [];
+
+    function ensureShowingMedia(rec, expand) {
+      if (!rec.hasMedia || !rec.mediaStack) return;
+
+      function pruneEmptyStack() {
+        if (!rec.mediaStack.children.length && rec.mediaStack.parentNode) {
+          rec.mediaStack.remove();
+        }
+      }
+
+      if (!expand) {
+        if (rec.iframeEl && rec.iframeEl.parentNode) {
+          rec.iframeEl.parentNode.remove();
+          rec.iframeEl = null;
+          rec.videoWrap = null;
+          pruneEmptyStack();
+        }
+        if (rec.videoEl && !rec.videoEl.paused) {
+          rec.videoEl.pause();
+        }
+        return;
+      }
+
+      if (!rec.bodyEl.contains(rec.mediaStack)) {
+        rec.bodyEl.appendChild(rec.mediaStack);
+      }
+
+      if (rec.videoSpec && !rec.videoWrap) {
+        var videoWrap = document.createElement("div");
+        videoWrap.className = "showing-media showing-media--video";
+        if (rec.videoSpec.type === "iframe") {
+          var iframe = document.createElement("iframe");
+          iframe.src = rec.videoSpec.src;
+          iframe.title = rec.titlePlain || "Video";
+          iframe.loading = "lazy";
+          iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+          iframe.allowFullscreen = true;
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+          videoWrap.appendChild(iframe);
+          rec.iframeEl = iframe;
+        } else if (!rec.videoFailed) {
+          var videoEl = document.createElement("video");
+          videoEl.src = rec.videoSpec.src;
+          videoEl.controls = true;
+          videoEl.playsInline = true;
+          videoEl.preload = "metadata";
+          videoEl.addEventListener("error", function () {
+            rec.videoFailed = true;
+            videoWrap.remove();
+            rec.videoWrap = null;
+            rec.videoEl = null;
+            pruneEmptyStack();
+          }, { once: true });
+          videoWrap.appendChild(videoEl);
+          rec.videoEl = videoEl;
+        }
+        rec.videoWrap = videoWrap;
+        if (rec.photoWrap && rec.photoWrap.parentNode === rec.mediaStack) {
+          rec.mediaStack.insertBefore(videoWrap, rec.photoWrap);
+        } else {
+          rec.mediaStack.appendChild(videoWrap);
+        }
+      }
+
+      if (rec.photoSrc && !rec.photoWrap && !rec.photoFailed) {
+        var photoWrap = document.createElement("div");
+        photoWrap.className = "showing-media showing-media--photo" + (rec.photoHref ? " is-linked" : "");
+        var imgEl = document.createElement("img");
+        imgEl.src = rec.photoSrc;
+        imgEl.alt = rec.titlePlain || "News photo";
+        imgEl.loading = "eager";
+        imgEl.decoding = "async";
+        imgEl.setAttribute("referrerpolicy", "no-referrer");
+        imgEl.addEventListener("error", function () {
+          rec.photoFailed = true;
+          photoWrap.remove();
+          rec.photoWrap = null;
+          pruneEmptyStack();
+        }, { once: true });
+
+        if (rec.photoHref) {
+          var photoAnchor = document.createElement("a");
+          photoAnchor.className = "showing-photo-link";
+          photoAnchor.href = rec.photoHref;
+          photoAnchor.setAttribute("aria-label", imgEl.alt);
+          if (/^https?:/i.test(rec.photoHref)) {
+            photoAnchor.target = "_blank";
+            photoAnchor.rel = "noopener noreferrer";
+          }
+          photoAnchor.appendChild(imgEl);
+          photoWrap.appendChild(photoAnchor);
+        } else {
+          photoWrap.appendChild(imgEl);
+        }
+        rec.photoWrap = photoWrap;
+        rec.mediaStack.appendChild(photoWrap);
+      }
+    }
+
+    function setRecordExpanded(rec, expanded, scrollIntoViewIfNeeded) {
+      if (!rec.hasBody) return;
+      rec.card.classList.toggle("is-expanded", expanded);
+      rec.trigger.setAttribute("aria-expanded", expanded ? "true" : "false");
+      rec.collapse.setAttribute("aria-hidden", expanded ? "false" : "true");
+      ensureShowingMedia(rec, expanded);
+
+      if (expanded && scrollIntoViewIfNeeded) {
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var ensureVisible = function () {
+          var viewport = cachedViewport || document.querySelector(".stage-viewport");
+          if (!viewport) return;
+          var vpRect = viewport.getBoundingClientRect();
+          var cardRect = rec.card.getBoundingClientRect();
+          if (cardRect.bottom > vpRect.bottom - 12 || cardRect.top < vpRect.top + 8) {
+            rec.card.scrollIntoView({
+              block: "nearest",
+              behavior: reduceMotion ? "auto" : "smooth"
+            });
+          }
+        };
+        if (reduceMotion) {
+          ensureVisible();
+        } else {
+          setTimeout(ensureVisible, 270);
+        }
+      }
+    }
+
+    items.forEach(function (item, idx) {
+      var itemKey = itemKeys[idx];
+      var isExpanded = activeShowingKey === itemKey;
+      var titleRaw = t(item.title, lang);
+      var titlePlain = stripInlineLinks(titleRaw);
+      var dateText = stripInlineLinks(t(item.dateLabel, lang));
+      var placeText = stripInlineLinks(t(item.city, lang));
+      var descText = t(item.description, lang);
+      var videoSpec = parseVideoSource(item.video);
+      var photoSrc = safeMediaSrc(item.photo);
+      var photoHref = safeHref(item.photoLink);
+      var hasMedia = !!(videoSpec || photoSrc);
+      var hasBody = !!(descText || hasMedia);
+
       var card = document.createElement("article");
-      card.className = "showing-card glass-surface";
+      card.className = "showing-card glass-surface" + (isExpanded && hasBody ? " is-expanded" : "");
 
-      var when = document.createElement("div");
-      when.className = "showing-when";
+      var trigger = document.createElement(hasBody ? "button" : "div");
+      trigger.className = "showing-trigger" + (hasBody ? "" : " showing-trigger--static");
+      if (hasBody) {
+        trigger.type = "button";
+        trigger.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+        trigger.setAttribute("aria-controls", "showing-body-" + idx);
+      }
 
-      var dateText = t(item.dateLabel, lang);
+      var meta = document.createElement("div");
+      meta.className = "showing-meta";
       if (dateText) {
         var date = document.createElement("span");
         date.className = "showing-date";
-        setRichText(date, dateText);
-        when.appendChild(date);
+        date.textContent = dateText;
+        meta.appendChild(date);
       }
-
-      var placeText = t(item.city, lang);
+      if (dateText && placeText) {
+        var sep = document.createElement("span");
+        sep.className = "showing-meta-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "·";
+        meta.appendChild(sep);
+      }
       if (placeText) {
         var place = document.createElement("span");
         place.className = "showing-place";
-        setRichText(place, placeText);
-        when.appendChild(place);
+        place.textContent = placeText;
+        meta.appendChild(place);
       }
-
-      var main = document.createElement("div");
-      main.className = "showing-main";
 
       var h3 = document.createElement("h3");
       h3.className = "showing-title";
-      setRichText(h3, t(item.title, lang));
-      main.appendChild(h3);
+      h3.textContent = titlePlain;
 
-      var descText = t(item.description, lang);
-      if (descText) {
-        var desc = document.createElement("p");
-        desc.className = "showing-desc";
-        setRichText(desc, descText);
-        main.appendChild(desc);
-      }
+      trigger.append(meta, h3);
 
-      card.append(when, main);
+      var rec = {
+        key: itemKey,
+        card: card,
+        trigger: trigger,
+        collapse: null,
+        bodyEl: null,
+        mediaStack: null,
+        hasBody: hasBody,
+        hasMedia: hasMedia,
+        videoSpec: videoSpec,
+        photoSrc: photoSrc,
+        photoHref: photoHref,
+        titlePlain: titlePlain,
+        videoWrap: null,
+        iframeEl: null,
+        videoEl: null,
+        videoFailed: false,
+        photoWrap: null,
+        photoFailed: false
+      };
 
-      var videoSpec = parseVideoSource(item.video);
-      var photoSrc = safeMediaSrc(item.photo);
-      if (videoSpec || photoSrc) {
-        var mediaStack = document.createElement("div");
-        mediaStack.className = "showing-media-stack";
+      if (hasBody) {
+        var chevron = document.createElement("span");
+        chevron.className = "showing-chevron";
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.appendChild(createShowingChevronSvg());
+        trigger.appendChild(chevron);
 
-        function pruneEmptyStack() {
-          if (!mediaStack.children.length && mediaStack.parentNode) {
-            mediaStack.remove();
-          }
+        var collapse = document.createElement("div");
+        collapse.className = "showing-collapse";
+        collapse.id = "showing-body-" + idx;
+        collapse.setAttribute("aria-hidden", isExpanded ? "false" : "true");
+
+        var collapseInner = document.createElement("div");
+        collapseInner.className = "showing-collapse-inner";
+
+        var bodyEl = document.createElement("div");
+        bodyEl.className = "showing-body";
+
+        if (descText) {
+          var desc = document.createElement("p");
+          desc.className = "showing-desc";
+          setRichText(desc, descText);
+          bodyEl.appendChild(desc);
         }
 
-        if (videoSpec) {
-          var videoWrap = document.createElement("div");
-          videoWrap.className = "showing-media showing-media--video";
-          if (videoSpec.type === "iframe") {
-            var iframe = document.createElement("iframe");
-            iframe.src = videoSpec.src;
-            iframe.title = stripInlineLinks(t(item.title, lang)) || "Video";
-            iframe.loading = "lazy";
-            iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
-            iframe.allowFullscreen = true;
-            iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-            videoWrap.appendChild(iframe);
-          } else {
-            var videoEl = document.createElement("video");
-            videoEl.src = videoSpec.src;
-            videoEl.controls = true;
-            videoEl.playsInline = true;
-            videoEl.preload = "metadata";
-            videoEl.addEventListener("error", function () {
-              videoWrap.remove();
-              pruneEmptyStack();
-            }, { once: true });
-            videoWrap.appendChild(videoEl);
-          }
-          mediaStack.appendChild(videoWrap);
+        if (hasMedia) {
+          var mediaStack = document.createElement("div");
+          mediaStack.className = "showing-media-stack";
+          rec.mediaStack = mediaStack;
         }
 
-        if (photoSrc) {
-          var photoHref = safeHref(item.photoLink);
-          var photoWrap = document.createElement("div");
-          photoWrap.className = "showing-media showing-media--photo" + (photoHref ? " is-linked" : "");
-          var imgEl = document.createElement("img");
-          imgEl.src = photoSrc;
-          imgEl.alt = stripInlineLinks(t(item.title, lang)) || "News photo";
-          imgEl.loading = "eager";
-          imgEl.decoding = "async";
-          imgEl.setAttribute("referrerpolicy", "no-referrer");
-          imgEl.addEventListener("error", function () {
-            photoWrap.remove();
-            pruneEmptyStack();
-          }, { once: true });
+        collapseInner.appendChild(bodyEl);
+        collapse.appendChild(collapseInner);
+        rec.collapse = collapse;
+        rec.bodyEl = bodyEl;
 
-          if (photoHref) {
-            var photoAnchor = document.createElement("a");
-            photoAnchor.className = "showing-photo-link";
-            photoAnchor.href = photoHref;
-            photoAnchor.setAttribute("aria-label", imgEl.alt);
-            if (/^https?:/i.test(photoHref)) {
-              photoAnchor.target = "_blank";
-              photoAnchor.rel = "noopener noreferrer";
+        card.append(trigger, collapse);
+        ensureShowingMedia(rec, isExpanded);
+
+        trigger.addEventListener("click", function () {
+          var willExpand = !rec.card.classList.contains("is-expanded");
+          activeShowingKey = willExpand ? rec.key : "__none__";
+          records.forEach(function (other) {
+            if (other !== rec) {
+              setRecordExpanded(other, false, false);
             }
-            photoAnchor.appendChild(imgEl);
-            photoWrap.appendChild(photoAnchor);
-          } else {
-            photoWrap.appendChild(imgEl);
-          }
-          mediaStack.appendChild(photoWrap);
-        }
+          });
+          setRecordExpanded(rec, willExpand, true);
+        });
 
-        card.appendChild(mediaStack);
+        trigger.addEventListener("keydown", function (e) {
+          var expandable = records.filter(function (r) { return r.hasBody; });
+          var curIdx = expandable.indexOf(rec);
+          if (curIdx === -1) return;
+          var nextIdx = -1;
+          if (e.key === "ArrowDown") nextIdx = (curIdx + 1) % expandable.length;
+          else if (e.key === "ArrowUp") nextIdx = (curIdx - 1 + expandable.length) % expandable.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = expandable.length - 1;
+          if (nextIdx !== -1) {
+            e.preventDefault();
+            expandable[nextIdx].trigger.focus();
+          }
+        });
+      } else {
+        card.appendChild(trigger);
       }
 
+      records.push(rec);
       frag.appendChild(card);
     });
     list.replaceChildren(frag);
