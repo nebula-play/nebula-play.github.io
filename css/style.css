@@ -904,7 +904,7 @@ html.app-booting .app-shell {
 .showing-trigger {
   width: 100%;
   margin: 0;
-  padding: 15px 20px;
+  padding: 18px 22px 16px;
   border: none;
   border-radius: var(--radius-lg);
   background: transparent;
@@ -912,13 +912,19 @@ html.app-booting .app-shell {
   text-align: left;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 152px minmax(0, 1fr) 24px;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  grid-template-areas:
+    "meta chevron"
+    "title chevron";
   align-items: center;
-  gap: 4px 18px;
+  gap: 6px 16px;
 }
 
 .showing-trigger--static {
-  grid-template-columns: 152px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "meta"
+    "title";
   cursor: default;
 }
 
@@ -928,14 +934,18 @@ html.app-booting .app-shell {
 }
 
 .showing-meta {
+  grid-area: meta;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
   min-width: 0;
 }
 
 .showing-meta-sep {
-  display: none;
+  display: inline;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
@@ -961,8 +971,9 @@ html.app-booting .app-shell {
 }
 
 .showing-title {
+  grid-area: title;
   margin: 0;
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 600;
   line-height: 1.3;
   color: var(--text-primary);
@@ -976,6 +987,8 @@ html.app-booting .app-shell {
 }
 
 .showing-chevron {
+  grid-area: chevron;
+  align-self: center;
   width: 24px;
   height: 24px;
   display: inline-flex;
@@ -1018,7 +1031,7 @@ html.app-booting .app-shell {
 }
 
 .showing-body {
-  padding: 0 20px 20px 190px;
+  padding: 0 22px 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1069,7 +1082,7 @@ html.app-booting .app-shell {
 .showing-media--photo img {
   width: 100%;
   height: auto;
-  max-height: 280px;
+  max-height: 360px;
   object-fit: cover;
   display: block;
 }
@@ -1381,47 +1394,20 @@ html.app-booting .app-shell {
   }
 
   .showing-trigger {
-    grid-template-columns: minmax(0, 1fr) 24px;
-    grid-template-areas:
-      "meta chevron"
-      "title chevron";
-    gap: 4px 12px;
-    padding: 14px 16px;
-  }
-
-  .showing-trigger--static {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "meta"
-      "title";
-  }
-
-  .showing-meta {
-    grid-area: meta;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 8px;
-  }
-
-  .showing-meta-sep {
-    display: inline;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    gap: 5px 12px;
+    padding: 15px 16px 13px;
   }
 
   .showing-title {
-    grid-area: title;
     font-size: 1.03rem;
-  }
-
-  .showing-chevron {
-    grid-area: chevron;
-    align-self: center;
   }
 
   .showing-body {
     padding: 0 16px 16px;
+  }
+
+  .showing-media--photo img {
+    max-height: 260px;
   }
 
   .footer-inner {
