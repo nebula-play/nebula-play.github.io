@@ -454,6 +454,8 @@
     if (window.NebulaBackground && typeof window.NebulaBackground.setViewPhase === "function") {
       window.NebulaBackground.setViewPhase(VIEW_ORDER.indexOf(viewId));
     }
+
+    syncHeroLogoLoop();
   }
 
   function applySeo(lang) {
@@ -522,9 +524,286 @@
     }
   }
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var HERO_LOGO_CFG = {
+    W: 1000,
+    H: 240,
+    CX: 500,
+    COLS: 36,
+    STATES: 5,
+    DEAD_ZONE: 50,
+    POWER: 0.8,
+    SEED: 3,
+    BASE_AMP: 20,
+    PEAK_AMP: 52
+  };
+  var HERO_VECTOR_PATHS = {
+    NEBULA: {
+      viewBox: "70 46 860 148",
+      maxDist: 415,
+      ruWide: false,
+      d: "M210.19 66.38L235.81 66.38L235.81 172.56L214.03 172.56L171.77 111.28L171.10 111.28L171.10 172.56L145.44 172.56L145.44 66.38L167.52 66.38L209.31 127.56L210.19 127.56L210.19 66.38Z M351.91 172.56L277.88 172.56L277.88 66.38L351.91 66.38L351.91 87.22L303.54 87.22L303.54 109.00L348.13 109.00L348.13 129.89L303.54 129.89L303.54 151.72L351.91 151.72L351.91 172.56Z M441.63 172.56L393.99 172.56L393.99 66.38L438.26 66.38Q450.19 66.38 458.25 69.75Q466.31 73.12 470.38 79.18Q474.45 85.25 474.45 93.23L474.45 93.23Q474.45 99.30 471.91 104.04Q469.37 108.79 464.91 111.90Q460.45 115.01 454.60 116.25L454.60 116.25L454.60 117.29Q461.02 117.60 466.49 120.77Q471.96 123.93 475.28 129.55Q478.60 135.18 478.60 142.85L478.60 142.85Q478.60 151.41 474.25 158.12Q469.89 164.83 461.65 168.70Q453.40 172.56 441.63 172.56L441.63 172.56ZM419.65 126.57L419.65 151.87L435.52 151.87Q443.86 151.87 447.83 148.71Q451.80 145.55 451.80 139.90L451.80 139.90Q451.80 135.80 449.88 132.82Q447.96 129.84 444.43 128.21Q440.91 126.57 435.98 126.57L435.98 126.57L419.65 126.57ZM419.65 86.75L419.65 110.03L433.86 110.03Q438.06 110.03 441.32 108.63Q444.59 107.23 446.43 104.59Q448.27 101.94 448.27 98.21L448.27 98.21Q448.27 92.87 444.49 89.81Q440.70 86.75 434.27 86.75L434.27 86.75L419.65 86.75Z M581.18 132.64L581.18 66.38L606.79 66.38L606.79 134.87Q606.79 146.74 601.14 155.53Q595.49 164.32 585.38 169.11Q575.27 173.91 561.89 173.91L561.89 173.91Q548.36 173.91 538.25 169.11Q528.14 164.32 522.54 155.53Q516.94 146.74 516.94 134.87L516.94 134.87L516.94 66.38L542.60 66.38L542.60 132.64Q542.60 138.13 545.02 142.44Q547.43 146.74 551.78 149.18Q556.14 151.61 561.89 151.61L561.89 151.61Q567.65 151.61 571.98 149.18Q576.30 146.74 578.74 142.44Q581.18 138.13 581.18 132.64L581.18 132.64Z M718.70 172.56L648.86 172.56L648.86 66.38L674.53 66.38L674.53 151.72L718.70 151.72L718.70 172.56Z M787.94 150.27L780.94 172.56L753.36 172.56L789.18 66.38L823.35 66.38L859.18 172.56L831.60 172.56L824.60 150.27L787.94 150.27ZM794.06 130.77L818.48 130.77L806.66 93.13L805.83 93.13L794.06 130.77Z"
+    },
+    "ТУМАННОСТЬ": {
+      viewBox: "30 46 940 148",
+      maxDist: 435,
+      ruWide: true,
+      d: "M129.81 98.45L108.60 98.45L108.60 84.74L167.61 84.74L167.61 98.45L146.44 98.45L146.44 154.56L129.81 154.56L129.81 98.45Z M198.18 155.51L192.73 155.51L192.73 142.15L196.31 142.15Q199.20 142.15 200.96 141.55Q202.72 140.96 203.72 139.63Q204.73 138.30 205.41 136.08L205.41 136.08L206.19 133.94L180.42 84.74L197.74 84.74L213.25 116.11L225.73 84.74L242.77 84.74L218.77 140.07Q216.90 144.16 214.34 147.69Q211.78 151.22 207.91 153.37Q204.05 155.51 198.18 155.51L198.18 155.51Z M257.86 154.56L257.86 84.74L278.76 84.74L296.49 127.97L297.31 127.97L315.03 84.74L335.93 84.74L335.93 154.56L319.50 154.56L319.50 111.67L318.92 111.67L302.15 154.12L291.65 154.12L274.88 111.44L274.30 111.44L274.30 154.56L257.86 154.56Z M374.20 139.90L369.60 154.56L351.47 154.56L375.02 84.74L397.49 84.74L421.05 154.56L402.91 154.56L398.31 139.90L374.20 139.90ZM378.23 127.08L394.28 127.08L386.51 102.33L385.97 102.33L378.23 127.08Z M453.45 154.56L436.58 154.56L436.58 84.74L453.45 84.74L453.45 112.76L480.97 112.76L480.97 84.74L497.81 84.74L497.81 154.56L480.97 154.56L480.97 126.50L453.45 126.50L453.45 154.56Z M533.25 154.56L516.38 154.56L516.38 84.74L533.25 84.74L533.25 112.76L560.76 112.76L560.76 84.74L577.60 84.74L577.60 154.56L560.76 154.56L560.76 126.50L533.25 126.50L533.25 154.56Z M662.07 119.65L662.07 119.65Q662.07 131.17 657.64 139.19Q653.20 147.20 645.65 151.36Q638.10 155.51 628.73 155.51L628.73 155.51Q619.32 155.51 611.78 151.32Q604.25 147.13 599.84 139.13Q595.42 131.14 595.42 119.65L595.42 119.65Q595.42 108.13 599.84 100.12Q604.25 92.11 611.78 87.95Q619.32 83.79 628.73 83.79L628.73 83.79Q638.10 83.79 645.65 87.95Q653.20 92.11 657.64 100.12Q662.07 108.13 662.07 119.65ZM644.82 119.65L644.82 119.65Q644.82 112.83 642.89 108.13Q640.97 103.42 637.37 101.00Q633.77 98.58 628.73 98.58L628.73 98.58Q623.72 98.58 620.10 101.00Q616.49 103.42 614.56 108.13Q612.64 112.83 612.64 119.65L612.64 119.65Q612.64 126.47 614.56 131.17Q616.49 135.88 620.10 138.30Q623.72 140.72 628.73 140.72L628.73 140.72Q633.77 140.72 637.37 138.30Q640.97 135.88 642.89 131.17Q644.82 126.47 644.82 119.65Z M743.26 110.04L743.26 110.04L726.22 110.04Q725.88 107.41 724.82 105.30Q723.76 103.19 722.02 101.69Q720.28 100.19 717.91 99.38Q715.55 98.58 712.68 98.58L712.68 98.58Q707.60 98.58 703.94 101.07Q700.27 103.56 698.31 108.26Q696.35 112.97 696.35 119.65L696.35 119.65Q696.35 126.61 698.35 131.29Q700.34 135.98 703.97 138.35Q707.60 140.72 712.58 140.72L712.58 140.72Q715.38 140.72 717.68 140.00Q719.98 139.29 721.73 137.91Q723.49 136.53 724.63 134.53Q725.77 132.54 726.22 130.01L726.22 130.01L743.26 130.12Q742.82 134.75 740.59 139.25Q738.35 143.75 734.47 147.45Q730.58 151.15 725.01 153.33Q719.43 155.51 712.24 155.51L712.24 155.51Q702.76 155.51 695.28 151.34Q687.80 147.16 683.47 139.15Q679.14 131.14 679.14 119.65L679.14 119.65Q679.14 108.13 683.53 100.12Q687.93 92.11 695.43 87.95Q702.93 83.79 712.24 83.79L712.24 83.79Q718.58 83.79 723.97 85.54Q729.35 87.30 733.44 90.66Q737.53 94.01 740.09 98.89Q742.65 103.76 743.26 110.04Z M779.80 98.45L758.59 98.45L758.59 84.74L817.60 84.74L817.60 98.45L796.43 98.45L796.43 154.56L779.80 154.56L779.80 98.45Z M851.07 84.74L851.07 109.36L860.31 109.36Q868.86 109.36 875.17 112.12Q881.48 114.88 884.94 119.89Q888.40 124.90 888.40 131.69Q888.40 138.47 884.94 143.62Q881.48 148.76 875.17 151.66Q868.86 154.56 860.31 154.56L860.31 154.56L834.23 154.56L834.23 84.74L851.07 84.74ZM860.31 122.45L851.07 122.45L851.07 141.20L860.31 141.20Q863.99 141.20 866.53 139.92Q869.07 138.64 870.38 136.44Q871.69 134.24 871.66 131.55L871.66 131.55Q871.69 127.66 868.76 125.05Q865.83 122.45 860.31 122.45L860.31 122.45Z"
+    }
+  };
+
+  var heroLogoState = {
+    renderedKey: "",
+    nodes: [],
+    srSpan: null,
+    rafId: null,
+    idleTimer: null,
+    pulseStartMs: 0,
+    pulseDurationMs: 0,
+    pulseIsDouble: false,
+    pulsePeakScale: 1,
+    hasPulsedOnce: false,
+    lastAmp: -1,
+    reducedMotionQuery: window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null,
+    reducedMotion: false
+  };
+  if (heroLogoState.reducedMotionQuery) {
+    heroLogoState.reducedMotion = heroLogoState.reducedMotionQuery.matches;
+  }
+
+  function applyHeroLogoAmp(amp) {
+    if (Math.abs(amp - heroLogoState.lastAmp) < 0.0005) return;
+    heroLogoState.lastAmp = amp;
+    var nodes = heroLogoState.nodes;
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      n.xform.setTranslate(amp * n.kx, amp * n.ky);
+    }
+  }
+
+  function heroPulseBell(p, start, end) {
+    if (p <= start || p >= end) return 0;
+    return Math.pow(Math.sin(((p - start) / (end - start)) * Math.PI), 2.2);
+  }
+
+  function canAnimateHeroLogo() {
+    return (
+      !heroLogoState.reducedMotion &&
+      !document.hidden &&
+      currentView === "overview" &&
+      heroLogoState.nodes.length > 0
+    );
+  }
+
+  function stopHeroLogoLoop() {
+    if (heroLogoState.idleTimer !== null) {
+      clearTimeout(heroLogoState.idleTimer);
+      heroLogoState.idleTimer = null;
+    }
+    if (heroLogoState.rafId !== null) {
+      cancelAnimationFrame(heroLogoState.rafId);
+      heroLogoState.rafId = null;
+    }
+    heroLogoState.pulseStartMs = 0;
+    heroLogoState.pulseDurationMs = 0;
+  }
+
+  function scheduleNextHeroPulse() {
+    if (heroLogoState.idleTimer !== null || heroLogoState.rafId !== null || !canAnimateHeroLogo()) {
+      return;
+    }
+    var delay = heroLogoState.hasPulsedOnce
+      ? (5000 + Math.random() * 11000)
+      : (3500 + Math.random() * 5500);
+    heroLogoState.idleTimer = setTimeout(function () {
+      heroLogoState.idleTimer = null;
+      if (!canAnimateHeroLogo()) return;
+      heroLogoState.hasPulsedOnce = true;
+      heroLogoState.pulseIsDouble = Math.random() < 0.38;
+      heroLogoState.pulseDurationMs = heroLogoState.pulseIsDouble
+        ? (3100 + Math.random() * 8900)
+        : (2200 + Math.random() * 7300);
+      heroLogoState.pulsePeakScale = 0.76 + Math.random() * 0.24;
+      heroLogoState.pulseStartMs = 0;
+      heroLogoState.rafId = requestAnimationFrame(tickHeroLogo);
+    }, Math.round(delay));
+  }
+
+  function tickHeroLogo(now) {
+    heroLogoState.rafId = null;
+    if (!canAnimateHeroLogo()) {
+      heroLogoState.pulseStartMs = 0;
+      applyHeroLogoAmp(HERO_LOGO_CFG.BASE_AMP);
+      return;
+    }
+
+    if (!heroLogoState.pulseStartMs) {
+      heroLogoState.pulseStartMs = now;
+    }
+    var u = (now - heroLogoState.pulseStartMs) / heroLogoState.pulseDurationMs;
+    if (u >= 1) {
+      heroLogoState.pulseStartMs = 0;
+      heroLogoState.pulseDurationMs = 0;
+      applyHeroLogoAmp(HERO_LOGO_CFG.BASE_AMP);
+      scheduleNextHeroPulse();
+      return;
+    }
+
+    var breath = heroLogoState.pulseIsDouble
+      ? (0.55 * heroPulseBell(u, 0, 0.525) + heroPulseBell(u, 0.4375, 1)) * heroLogoState.pulsePeakScale
+      : heroPulseBell(u, 0, 1) * heroLogoState.pulsePeakScale;
+    var amp = HERO_LOGO_CFG.BASE_AMP + (HERO_LOGO_CFG.PEAK_AMP - HERO_LOGO_CFG.BASE_AMP) * breath;
+    applyHeroLogoAmp(amp);
+
+    heroLogoState.rafId = requestAnimationFrame(tickHeroLogo);
+  }
+
+  function syncHeroLogoLoop() {
+    if (!canAnimateHeroLogo()) {
+      stopHeroLogoLoop();
+      if (heroLogoState.nodes.length) {
+        applyHeroLogoAmp(HERO_LOGO_CFG.BASE_AMP);
+      }
+      return;
+    }
+    if (heroLogoState.rafId === null && heroLogoState.idleTimer === null) {
+      scheduleNextHeroPulse();
+    }
+  }
+
+  function buildHeroVectorSvg(titleText) {
+    var upper = titleText.toUpperCase();
+    var preset = HERO_VECTOR_PATHS[upper] || null;
+    var maxDist = preset ? preset.maxDist : 415;
+    var viewBox = preset ? preset.viewBox : "40 46 920 148";
+
+    var W = HERO_LOGO_CFG.W;
+    var H = HERO_LOGO_CFG.H;
+    var CX = HERO_LOGO_CFG.CX;
+    var COLS = HERO_LOGO_CFG.COLS;
+    var STATES = HERO_LOGO_CFG.STATES;
+    var DEAD_ZONE = HERO_LOGO_CFG.DEAD_ZONE;
+    var POWER = HERO_LOGO_CFG.POWER;
+    var SEED = HERO_LOGO_CFG.SEED;
+    var midIndex = Math.floor(STATES / 2);
+    var baseSideOpacity = 1 / Math.pow(STATES, 0.72);
+    var colW = W / COLS;
+
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.id = "nebula-superpos-logo";
+    svg.setAttribute("class", "nebula-superpos-logo");
+    svg.setAttribute("viewBox", viewBox);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-hidden", "true");
+
+    var defs = document.createElementNS(SVG_NS, "defs");
+    if (preset) {
+      var pathEl = document.createElementNS(SVG_NS, "path");
+      pathEl.id = "nb-superpos-path";
+      pathEl.setAttribute("d", preset.d);
+      defs.appendChild(pathEl);
+    } else {
+      var customText = document.createElementNS(SVG_NS, "text");
+      customText.id = "nb-superpos-path";
+      customText.setAttribute("x", String(CX));
+      customText.setAttribute("y", "168");
+      customText.setAttribute("text-anchor", "middle");
+      customText.setAttribute("fill", "currentColor");
+      customText.setAttribute("font-family", "Jost, system-ui, sans-serif");
+      customText.setAttribute("font-weight", "600");
+      customText.setAttribute("font-size", String(titleText.length > 8 ? 98 : 136));
+      customText.setAttribute("letter-spacing", String(titleText.length > 8 ? 10 : 20));
+      customText.textContent = titleText;
+      defs.appendChild(customText);
+    }
+
+    var bodyFrag = document.createDocumentFragment();
+    var activeNodes = [];
+
+    for (var c = 0; c < COLS; c++) {
+      var x0 = c * colW;
+      var xc = x0 + colW / 2;
+      var dist = Math.abs(xc - CX);
+      var tVal = dist <= DEAD_ZONE ? 0 : Math.min(1, (dist - DEAD_ZONE) / (maxDist - DEAD_ZONE));
+      var w = Math.pow(tVal, POWER);
+      var dir = xc >= CX ? 1 : -1;
+
+      var clipId = "nb-sp-col-" + c;
+      var clipPath = document.createElementNS(SVG_NS, "clipPath");
+      clipPath.id = clipId;
+      var clipRect = document.createElementNS(SVG_NS, "rect");
+      clipRect.setAttribute("x", (x0 - 0.3).toFixed(1));
+      clipRect.setAttribute("y", "-40");
+      clipRect.setAttribute("width", (colW + 0.6).toFixed(1));
+      clipRect.setAttribute("height", String(H + 80));
+      clipPath.appendChild(clipRect);
+      defs.appendChild(clipPath);
+
+      var group = document.createElementNS(SVG_NS, "g");
+      group.setAttribute("clip-path", "url(#" + clipId + ")");
+
+      if (w === 0) {
+        var coreUse = document.createElementNS(SVG_NS, "use");
+        coreUse.setAttribute("href", "#nb-superpos-path");
+        coreUse.setAttribute("fill", "currentColor");
+        coreUse.setAttribute("fill-opacity", "1");
+        group.appendChild(coreUse);
+      } else {
+        for (var s = 0; s < STATES; s++) {
+          var norm = (s / (STATES - 1)) - 0.5;
+          var kx = (norm * 1.8 + dir * Math.abs(norm) * 0.6) * w;
+          var ky = Math.sin(norm * Math.PI * 2 + SEED) * 0.22 * w;
+          var op = (s === midIndex)
+            ? (1 - w * 0.65)
+            : (baseSideOpacity * Math.min(1, w * 1.4));
+
+          var useEl = document.createElementNS(SVG_NS, "use");
+          useEl.setAttribute("href", "#nb-superpos-path");
+          useEl.setAttribute("fill", "currentColor");
+          useEl.setAttribute("fill-opacity", op.toFixed(3));
+
+          var xform = svg.createSVGTransform();
+          xform.setTranslate(HERO_LOGO_CFG.BASE_AMP * kx, HERO_LOGO_CFG.BASE_AMP * ky);
+          useEl.transform.baseVal.initialize(xform);
+
+          group.appendChild(useEl);
+          activeNodes.push({ xform: xform, kx: kx, ky: ky });
+        }
+      }
+
+      bodyFrag.appendChild(group);
+    }
+
+    svg.appendChild(defs);
+    svg.appendChild(bodyFrag);
+    return { svg: svg, nodes: activeNodes, isRuWide: !!(preset && preset.ruWide) || (!preset && titleText.length > 8) };
+  }
+
   function renderHero(lang) {
     var hero = appData.hero || FALLBACK_CONTENT.hero;
-    byId("hero-title").textContent = t(hero.title, lang);
+    var titleText = String(t(hero.title, lang) || "NEBULA").trim() || "NEBULA";
+    var titleEl = byId("hero-title");
+    if (titleEl) {
+      titleEl.setAttribute("aria-label", titleText);
+      var key = titleText.toUpperCase();
+      if (heroLogoState.renderedKey !== key) {
+        stopHeroLogoLoop();
+        var built = buildHeroVectorSvg(titleText);
+        var srSpan = document.createElement("span");
+        srSpan.className = "sr-only";
+        srSpan.textContent = titleText;
+        titleEl.classList.add("hero-title--vector");
+        titleEl.classList.toggle("hero-title--ru-wide", built.isRuWide);
+        titleEl.replaceChildren(srSpan, built.svg);
+        heroLogoState.renderedKey = key;
+        heroLogoState.nodes = built.nodes;
+        heroLogoState.srSpan = srSpan;
+        heroLogoState.lastAmp = HERO_LOGO_CFG.BASE_AMP;
+      } else if (heroLogoState.srSpan) {
+        heroLogoState.srSpan.textContent = titleText;
+      }
+      syncHeroLogoLoop();
+    }
     byId("hero-subtitle").textContent = t(hero.subtitle, lang);
   }
 
@@ -1308,6 +1587,14 @@
       Promise.all([document.fonts.ready, explicitLoads]),
       new Promise(function (resolve) { setTimeout(resolve, 450); })
     ]);
+  }
+
+  document.addEventListener("visibilitychange", syncHeroLogoLoop);
+  if (heroLogoState.reducedMotionQuery && heroLogoState.reducedMotionQuery.addEventListener) {
+    heroLogoState.reducedMotionQuery.addEventListener("change", function (e) {
+      heroLogoState.reducedMotion = e.matches;
+      syncHeroLogoLoop();
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
