@@ -62,8 +62,8 @@
       "en": "A Sci-Fi Play by Alex Terex",
       "ru": "Пьеса Александра Терехова · Вдохновлено Рэем Брэдбери"
     },
-    "colorMode": "black",
-    "solidColor": "#000000"
+    "colorMode": "white",
+    "solidColor": "#ffffff"
   },
   "about": {
     "cards": [
