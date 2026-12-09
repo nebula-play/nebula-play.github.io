@@ -205,7 +205,7 @@
   --text-muted: #8693aa;
 
   --accent-cyan: #24e4ee;
-  --accent-amber: #f5823d;
+  --accent-amber: #ffa86c;
 
   --btn-bg: rgba(220, 236, 255, 0.08);
   --btn-bg-hover: rgba(36, 228, 238, 0.16);
@@ -618,7 +618,7 @@ html.app-booting .app-shell {
     color: #59f0f7;
   }
   25% {
-    color: #ffa05c;
+    color: #ffad70;
   }
   50% {
     color: #ff75b5;
