@@ -608,6 +608,11 @@ html.app-booting .app-shell {
   overflow: visible;
 }
 
+.hero-title--solid {
+  color: #ffffff;
+  animation: none;
+}
+
 @keyframes titleColorFlow {
   0%, 100% {
     color: #59f0f7;

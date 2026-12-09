@@ -48,7 +48,9 @@
       subtitle: {
         en: "A Play by Alex Terex · Inspired by Ray Bradbury",
         ru: "Пьеса Александра Терехова · Вдохновлено Рэем Брэдбери"
-      }
+      },
+      colorMode: "cycle",
+      solidColor: "#ffffff"
     },
     about: {
       cards: [
@@ -779,12 +781,31 @@
     return { svg: svg, nodes: activeNodes, isRuWide: !!(preset && preset.ruWide) || (!preset && titleText.length > 8) };
   }
 
+  function normalizeHeroHex(val, fallback) {
+    var s = typeof val === "string" ? val.trim() : "";
+    return /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s) ? s : fallback;
+  }
+
   function renderHero(lang) {
     var hero = appData.hero || FALLBACK_CONTENT.hero;
     var titleText = String(t(hero.title, lang) || "NEBULA").trim() || "NEBULA";
+    var colorMode = hero.colorMode;
     var titleEl = byId("hero-title");
     if (titleEl) {
       titleEl.setAttribute("aria-label", titleText);
+      if (colorMode === "white") {
+        titleEl.classList.add("hero-title--solid");
+        titleEl.style.color = "#ffffff";
+      } else if (colorMode === "black") {
+        titleEl.classList.add("hero-title--solid");
+        titleEl.style.color = "#000000";
+      } else if (colorMode === "custom") {
+        titleEl.classList.add("hero-title--solid");
+        titleEl.style.color = normalizeHeroHex(hero.solidColor, "#ffffff");
+      } else {
+        titleEl.classList.remove("hero-title--solid");
+        titleEl.style.removeProperty("color");
+      }
       var key = titleText.toUpperCase();
       if (heroLogoState.renderedKey !== key) {
         stopHeroLogoLoop();
