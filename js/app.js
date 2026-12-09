@@ -855,123 +855,6 @@
     grid.replaceChildren(frag);
   }
 
-  function createCreatorQuantumSvg(hasPhoto, idPrefix) {
-    var GRID = 14;
-    var STATES = 5;
-    var CX = 42;
-    var CY = 42;
-    var DEAD_ZONE = 14;
-    var MAX_DIST = 44;
-    var POWER = 0.85;
-    var SEED = 3;
-    var AMP = 11.2;
-    var midIndex = 2;
-    var baseSideOpacity = 1 / Math.pow(STATES, 0.72);
-    var minCoord = -16;
-    var totalSpan = 116;
-    var cell = totalSpan / GRID;
-
-    var svg = document.createElementNS(SVG_NS, "svg");
-    svg.setAttribute("class", "creator-quantum-svg");
-    svg.setAttribute("viewBox", "-16 -16 116 116");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-
-    var defs = document.createElementNS(SVG_NS, "defs");
-    var frag = document.createDocumentFragment();
-
-    for (var r = 0; r < GRID; r++) {
-      var y0 = minCoord + r * cell;
-      var yc = y0 + cell / 2;
-      var dyDist = Math.abs(yc - CY);
-      var ty = dyDist <= DEAD_ZONE ? 0 : Math.min(1, (dyDist - DEAD_ZONE) / (MAX_DIST - DEAD_ZONE));
-      var wy = Math.pow(ty, POWER);
-      var dirY = yc >= CY ? 1 : -1;
-
-      for (var c = 0; c < GRID; c++) {
-        var x0 = minCoord + c * cell;
-        if (x0 > 15 && (x0 + cell) < 69 && y0 > 15 && (y0 + cell) < 69) {
-          continue;
-        }
-
-        var xc = x0 + cell / 2;
-        var dxDist = Math.abs(xc - CX);
-        var tx = dxDist <= DEAD_ZONE ? 0 : Math.min(1, (dxDist - DEAD_ZONE) / (MAX_DIST - DEAD_ZONE));
-        var wx = Math.pow(tx, POWER);
-        var dirX = xc >= CX ? 1 : -1;
-        var w = Math.max(wx, wy);
-
-        var clipId = idPrefix + "-r" + r + "-c" + c;
-        var clipPath = document.createElementNS(SVG_NS, "clipPath");
-        clipPath.id = clipId;
-        var clipRect = document.createElementNS(SVG_NS, "rect");
-        clipRect.setAttribute("x", (x0 - 0.25).toFixed(2));
-        clipRect.setAttribute("y", (y0 - 0.25).toFixed(2));
-        clipRect.setAttribute("width", (cell + 0.5).toFixed(2));
-        clipRect.setAttribute("height", (cell + 0.5).toFixed(2));
-        clipPath.appendChild(clipRect);
-        defs.appendChild(clipPath);
-
-        var g = document.createElementNS(SVG_NS, "g");
-        g.setAttribute("clip-path", "url(#" + clipId + ")");
-
-        if (w === 0) {
-          var coreRect = document.createElementNS(SVG_NS, "rect");
-          coreRect.setAttribute("x", "1");
-          coreRect.setAttribute("y", "1");
-          coreRect.setAttribute("width", "82");
-          coreRect.setAttribute("height", "82");
-          coreRect.setAttribute("rx", "12");
-          coreRect.setAttribute("ry", "12");
-          coreRect.setAttribute("fill", "none");
-          coreRect.setAttribute("stroke", "#dcecff");
-          coreRect.setAttribute("stroke-opacity", "0.34");
-          coreRect.setAttribute("stroke-width", "1.15");
-          g.appendChild(coreRect);
-        } else {
-          for (var s = 0; s < STATES; s++) {
-            var norm = (s / (STATES - 1)) - 0.5;
-            var phaseX = (norm * 1.65 + dirX * Math.abs(norm) * 0.55) * wx;
-            var phaseY = (norm * 1.65 + dirY * Math.abs(norm) * 0.55) * wy;
-            var jitterX = wy > 0 ? Math.sin(norm * Math.PI * 2 + SEED) * 0.16 * wy * (1 - wx * 0.7) : 0;
-            var jitterY = wx > 0 ? Math.sin(norm * Math.PI * 2 + SEED) * 0.16 * wx * (1 - wy * 0.7) : 0;
-            var dx = AMP * (phaseX + jitterX);
-            var dy = AMP * (phaseY + jitterY);
-            var op = (s === midIndex)
-              ? (1 - w * 0.52)
-              : (baseSideOpacity * Math.min(1, w * 1.45) * 1.45);
-            var isCyanPhase = s === 0 || s === 1 || s === 4;
-
-            var rect = document.createElementNS(SVG_NS, "rect");
-            rect.setAttribute("x", "1");
-            rect.setAttribute("y", "1");
-            rect.setAttribute("width", "82");
-            rect.setAttribute("height", "82");
-            rect.setAttribute("rx", "12");
-            rect.setAttribute("ry", "12");
-            rect.setAttribute("transform", "translate(" + dx.toFixed(2) + ", " + dy.toFixed(2) + ")");
-            rect.setAttribute("stroke", isCyanPhase ? "#24e4ee" : "#dcecff");
-            rect.setAttribute("stroke-opacity", Math.min(0.95, op * (isCyanPhase && s !== midIndex ? 1.15 : 0.72)).toFixed(3));
-            rect.setAttribute("stroke-width", s === midIndex ? "1.15" : "1.05");
-            if (hasPhoto) {
-              rect.setAttribute("fill", "none");
-            } else {
-              rect.setAttribute("fill", isCyanPhase ? "#24e4ee" : "#10182b");
-              rect.setAttribute("fill-opacity", s === midIndex ? (0.38 * (1 - w * 0.4)).toFixed(3) : (op * 0.22).toFixed(3));
-            }
-            g.appendChild(rect);
-          }
-        }
-
-        frag.appendChild(g);
-      }
-    }
-
-    svg.appendChild(defs);
-    svg.appendChild(frag);
-    return svg;
-  }
-
   function renderCreators(lang) {
     var creators = appData.creators || FALLBACK_CONTENT.creators;
     var list = byId("creators-list");
@@ -981,7 +864,7 @@
     });
     list.classList.toggle("is-single", items.length === 1);
 
-    items.forEach(function (item, idx) {
+    items.forEach(function (item) {
       var card = document.createElement("article");
       card.className = "creator-card glass-surface";
 
@@ -990,7 +873,6 @@
 
       var media = document.createElement("div");
       media.className = "creator-media";
-      var svgIdPrefix = "nb-cr-" + idx;
       var nameRaw = t(item.name, lang);
       var namePlain = stripInlineLinks(nameRaw);
       var photoUrl = safeHref(item.photo);
@@ -1001,7 +883,7 @@
         var mono = document.createElement("span");
         mono.className = "creator-monogram";
         mono.textContent = getInitials(namePlain);
-        media.append(mono, createCreatorQuantumSvg(false, svgIdPrefix));
+        media.appendChild(mono);
       }
 
       if (photoUrl) {
@@ -1048,7 +930,7 @@
         img.decoding = "sync";
         img.setAttribute("referrerpolicy", "no-referrer");
         img.addEventListener("error", renderMonogram, { once: true });
-        media.append(img, createCreatorQuantumSvg(true, svgIdPrefix));
+        media.appendChild(img);
       } else {
         renderMonogram();
       }
