@@ -855,6 +855,104 @@
     grid.replaceChildren(frag);
   }
 
+  function createCreatorQuantumSvg(hasPhoto, idPrefix) {
+    var COLS = 22;
+    var STATES = 5;
+    var CX = 42;
+    var DEAD_ZONE = 15;
+    var MAX_DIST = 44;
+    var POWER = 0.85;
+    var SEED = 3;
+    var AMP = 11.5;
+    var midIndex = 2;
+    var baseSideOpacity = 1 / Math.pow(STATES, 0.72);
+    var minX = -16;
+    var totalW = 116;
+    var colW = totalW / COLS;
+
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "creator-quantum-svg");
+    svg.setAttribute("viewBox", "-16 -6 116 96");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+
+    var defs = document.createElementNS(SVG_NS, "defs");
+    var frag = document.createDocumentFragment();
+
+    for (var c = 0; c < COLS; c++) {
+      var x0 = minX + c * colW;
+      var xc = x0 + colW / 2;
+      var dist = Math.abs(xc - CX);
+      var tVal = dist <= DEAD_ZONE ? 0 : Math.min(1, (dist - DEAD_ZONE) / (MAX_DIST - DEAD_ZONE));
+      var w = Math.pow(tVal, POWER);
+      var dir = xc >= CX ? 1 : -1;
+
+      var clipId = idPrefix + "-c-" + c;
+      var clipPath = document.createElementNS(SVG_NS, "clipPath");
+      clipPath.id = clipId;
+      var clipRect = document.createElementNS(SVG_NS, "rect");
+      clipRect.setAttribute("x", (x0 - 0.2).toFixed(2));
+      clipRect.setAttribute("y", "-12");
+      clipRect.setAttribute("width", (colW + 0.4).toFixed(2));
+      clipRect.setAttribute("height", "108");
+      clipPath.appendChild(clipRect);
+      defs.appendChild(clipPath);
+
+      var g = document.createElementNS(SVG_NS, "g");
+      g.setAttribute("clip-path", "url(#" + clipId + ")");
+
+      if (w === 0) {
+        var coreRect = document.createElementNS(SVG_NS, "rect");
+        coreRect.setAttribute("x", "1");
+        coreRect.setAttribute("y", "1");
+        coreRect.setAttribute("width", "82");
+        coreRect.setAttribute("height", "82");
+        coreRect.setAttribute("rx", "12");
+        coreRect.setAttribute("ry", "12");
+        coreRect.setAttribute("fill", "none");
+        coreRect.setAttribute("stroke", "#dcecff");
+        coreRect.setAttribute("stroke-opacity", "0.34");
+        coreRect.setAttribute("stroke-width", "1.15");
+        g.appendChild(coreRect);
+      } else {
+        for (var s = 0; s < STATES; s++) {
+          var norm = (s / (STATES - 1)) - 0.5;
+          var dx = AMP * (norm * 1.65 + dir * Math.abs(norm) * 0.55) * w;
+          var dy = AMP * Math.sin(norm * Math.PI * 2 + SEED) * 0.19 * w;
+          var op = (s === midIndex)
+            ? (1 - w * 0.52)
+            : (baseSideOpacity * Math.min(1, w * 1.45) * 1.45);
+          var isCyanPhase = s === 0 || s === 1 || s === 4;
+
+          var rect = document.createElementNS(SVG_NS, "rect");
+          rect.setAttribute("x", "1");
+          rect.setAttribute("y", "1");
+          rect.setAttribute("width", "82");
+          rect.setAttribute("height", "82");
+          rect.setAttribute("rx", "12");
+          rect.setAttribute("ry", "12");
+          rect.setAttribute("transform", "translate(" + dx.toFixed(2) + ", " + dy.toFixed(2) + ")");
+          rect.setAttribute("stroke", isCyanPhase ? "#24e4ee" : "#dcecff");
+          rect.setAttribute("stroke-opacity", Math.min(0.95, op * (isCyanPhase && s !== midIndex ? 1.15 : 0.72)).toFixed(3));
+          rect.setAttribute("stroke-width", s === midIndex ? "1.15" : "1.05");
+          if (hasPhoto) {
+            rect.setAttribute("fill", "none");
+          } else {
+            rect.setAttribute("fill", isCyanPhase ? "#24e4ee" : "#10182b");
+            rect.setAttribute("fill-opacity", s === midIndex ? (0.38 * (1 - w * 0.4)).toFixed(3) : (op * 0.22).toFixed(3));
+          }
+          g.appendChild(rect);
+        }
+      }
+
+      frag.appendChild(g);
+    }
+
+    svg.appendChild(defs);
+    svg.appendChild(frag);
+    return svg;
+  }
+
   function renderCreators(lang) {
     var creators = appData.creators || FALLBACK_CONTENT.creators;
     var list = byId("creators-list");
@@ -864,7 +962,7 @@
     });
     list.classList.toggle("is-single", items.length === 1);
 
-    items.forEach(function (item) {
+    items.forEach(function (item, idx) {
       var card = document.createElement("article");
       card.className = "creator-card glass-surface";
 
@@ -873,20 +971,48 @@
 
       var media = document.createElement("div");
       media.className = "creator-media";
+      var svgIdPrefix = "nb-cr-" + idx;
       var nameRaw = t(item.name, lang);
       var namePlain = stripInlineLinks(nameRaw);
       var photoUrl = safeHref(item.photo);
 
       function renderMonogram() {
+        media.classList.remove("has-photo");
         media.replaceChildren();
         var mono = document.createElement("span");
         mono.className = "creator-monogram";
         mono.textContent = getInitials(namePlain);
-        media.appendChild(mono);
+        media.append(mono, createCreatorQuantumSvg(false, svgIdPrefix));
       }
 
       if (photoUrl) {
+        media.classList.add("has-photo");
+        var echoClasses = [
+          "creator-photo-echo creator-photo-echo--l-out-2",
+          "creator-photo-echo creator-photo-echo--l-out-1",
+          "creator-photo-echo creator-photo-echo--l-in-2",
+          "creator-photo-echo creator-photo-echo--l-in-1",
+          "creator-photo-echo creator-photo-echo--r-out-2",
+          "creator-photo-echo creator-photo-echo--r-out-1",
+          "creator-photo-echo creator-photo-echo--r-in-2",
+          "creator-photo-echo creator-photo-echo--r-in-1"
+        ];
+        echoClasses.forEach(function (cls) {
+          var echoImg = document.createElement("img");
+          echoImg.className = cls;
+          echoImg.src = photoUrl;
+          echoImg.alt = "";
+          echoImg.setAttribute("aria-hidden", "true");
+          echoImg.width = 84;
+          echoImg.height = 84;
+          echoImg.loading = "eager";
+          echoImg.decoding = "sync";
+          echoImg.setAttribute("referrerpolicy", "no-referrer");
+          media.appendChild(echoImg);
+        });
+
         var img = document.createElement("img");
+        img.className = "creator-photo-core";
         img.src = photoUrl;
         img.alt = namePlain;
         img.width = 84;
@@ -895,7 +1021,7 @@
         img.decoding = "sync";
         img.setAttribute("referrerpolicy", "no-referrer");
         img.addEventListener("error", renderMonogram, { once: true });
-        media.appendChild(img);
+        media.append(img, createCreatorQuantumSvg(true, svgIdPrefix));
       } else {
         renderMonogram();
       }
@@ -1138,6 +1264,16 @@
 
       var card = document.createElement("article");
       card.className = "showing-card glass-surface" + (isExpanded && hasBody ? " is-expanded" : "");
+
+      var flanks = document.createElement("span");
+      flanks.className = "showing-quantum-flanks";
+      flanks.setAttribute("aria-hidden", "true");
+      ["showing-flank--in-l", "showing-flank--in-r", "showing-flank--out-l", "showing-flank--out-r"].forEach(function (cls) {
+        var slice = document.createElement("span");
+        slice.className = "showing-flank " + cls;
+        flanks.appendChild(slice);
+      });
+      card.appendChild(flanks);
 
       var trigger = document.createElement(hasBody ? "button" : "div");
       trigger.className = "showing-trigger" + (hasBody ? "" : " showing-trigger--static");

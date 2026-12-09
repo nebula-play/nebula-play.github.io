@@ -742,69 +742,125 @@ html.app-booting .app-shell {
   z-index: 0;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 26px;
 }
 
 .creator-media {
   position: relative;
   width: 84px;
   height: 84px;
+  margin-left: 5px;
   flex-shrink: 0;
   border-radius: var(--radius-md);
   overflow: visible;
-  border: 1px solid rgba(220, 236, 255, 0.24);
-  background: radial-gradient(circle at 35% 30%, rgba(242, 107, 41, 0.22), rgba(40, 224, 234, 0.16) 60%, rgba(12, 16, 28, 0.94));
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.creator-media::before,
-.creator-media::after {
+.creator-media:not(.has-photo)::before {
   content: "";
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
+  inset: 6px 14px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 42% 38%, rgba(242, 107, 41, 0.24), rgba(36, 228, 238, 0.2) 62%, rgba(12, 16, 28, 0.9));
   pointer-events: none;
-  z-index: -1;
-  transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  z-index: 0;
 }
 
-.creator-media::before {
-  border: 1px solid rgba(36, 228, 238, 0.22);
-  transform: translate(-4px, -1px);
+.creator-quantum-svg {
+  position: absolute;
+  left: -19.0476%;
+  top: -7.1429%;
+  width: 138.0952%;
+  height: 114.2857%;
+  display: block;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
 }
 
-.creator-media::after {
-  border: 1px solid rgba(220, 236, 255, 0.15);
-  transform: translate(4px, 1px);
-}
-
-.creator-card:hover .creator-media::before {
-  border-color: rgba(36, 228, 238, 0.36);
-}
-
-.creator-card:hover .creator-media::after {
-  border-color: rgba(220, 236, 255, 0.24);
-}
-
-.creator-media img {
-  position: relative;
-  z-index: 1;
+.creator-photo-core,
+.creator-photo-echo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: calc(var(--radius-md) - 1px);
   object-fit: cover;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.creator-photo-core {
+  z-index: 3;
+  clip-path: inset(0 18% 0 18%);
+}
+
+.creator-photo-echo--l-in-1 {
+  z-index: 2;
+  clip-path: inset(0 76% 0 10%);
+  transform: translate(-3px, -1px);
+  opacity: 0.72;
+}
+
+.creator-photo-echo--l-in-2 {
+  z-index: 1;
+  clip-path: inset(0 78% 0 11%);
+  transform: translate(2.5px, 1px);
+  opacity: 0.42;
+}
+
+.creator-photo-echo--l-out-1 {
+  z-index: 2;
+  clip-path: inset(0 87% 0 0 round var(--radius-md) 0 0 var(--radius-md));
+  transform: translate(-5.5px, 1px);
+  opacity: 0.54;
+}
+
+.creator-photo-echo--l-out-2 {
+  z-index: 1;
+  clip-path: inset(0 88% 0 0 round var(--radius-md) 0 0 var(--radius-md));
+  transform: translate(-11px, -1.2px);
+  opacity: 0.28;
+}
+
+.creator-photo-echo--r-in-1 {
+  z-index: 2;
+  clip-path: inset(0 10% 0 76%);
+  transform: translate(3px, 1px);
+  opacity: 0.72;
+}
+
+.creator-photo-echo--r-in-2 {
+  z-index: 1;
+  clip-path: inset(0 11% 0 78%);
+  transform: translate(-2.5px, -1px);
+  opacity: 0.42;
+}
+
+.creator-photo-echo--r-out-1 {
+  z-index: 2;
+  clip-path: inset(0 0 0 87% round 0 var(--radius-md) var(--radius-md) 0);
+  transform: translate(5.5px, -1px);
+  opacity: 0.54;
+}
+
+.creator-photo-echo--r-out-2 {
+  z-index: 1;
+  clip-path: inset(0 0 0 88% round 0 var(--radius-md) var(--radius-md) 0);
+  transform: translate(11px, 1.2px);
+  opacity: 0.28;
 }
 
 .creator-monogram {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: rgba(240, 248, 255, 0.82);
+  color: rgba(240, 248, 255, 0.88);
 }
 
 .creator-head {
@@ -916,12 +972,15 @@ html.app-booting .app-shell {
 }
 
 .showings-list.is-single {
-  padding-left: 0;
-  max-width: 760px;
+  padding-left: 24px;
+  max-width: 800px;
 }
 
 .showings-list.is-single::before {
-  display: none;
+  top: 6px;
+  bottom: 6px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
 }
 
 .showing-card {
@@ -934,7 +993,53 @@ html.app-booting .app-shell {
   transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
 }
 
-.showings-list:not(.is-single) .showing-card::before {
+.showing-quantum-flanks {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.showing-flank {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  transition: border-color 180ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+
+.showing-flank--in-l {
+  border-color: rgba(36, 228, 238, 0.34);
+  background: rgba(36, 228, 238, 0.025);
+  transform: translate(-5px, -1px);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 30px, transparent 58px);
+  mask-image: linear-gradient(to right, #000 0, #000 30px, transparent 58px);
+}
+
+.showing-flank--in-r {
+  border-color: rgba(220, 236, 255, 0.24);
+  background: rgba(220, 236, 255, 0.02);
+  transform: translate(5px, 1px);
+  -webkit-mask-image: linear-gradient(to left, #000 0, #000 30px, transparent 58px);
+  mask-image: linear-gradient(to left, #000 0, #000 30px, transparent 58px);
+}
+
+.showing-flank--out-l {
+  border-color: rgba(36, 228, 238, 0.2);
+  transform: translate(-10px, 1.5px);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 18px, transparent 34px);
+  mask-image: linear-gradient(to right, #000 0, #000 18px, transparent 34px);
+}
+
+.showing-flank--out-r {
+  border-color: rgba(220, 236, 255, 0.14);
+  transform: translate(10px, -1.5px);
+  -webkit-mask-image: linear-gradient(to left, #000 0, #000 18px, transparent 34px);
+  mask-image: linear-gradient(to left, #000 0, #000 18px, transparent 34px);
+}
+
+.showing-card::before {
   content: "";
   position: absolute;
   left: -18px;
@@ -943,11 +1048,11 @@ html.app-booting .app-shell {
   height: 7px;
   background: linear-gradient(
     to bottom,
-    rgba(220, 236, 255, 0.1) 0 1px,
+    rgba(220, 236, 255, 0.14) 0 1px,
     transparent 1px 3px,
-    rgba(220, 236, 255, 0.22) 3px 4px,
+    rgba(220, 236, 255, 0.28) 3px 4px,
     transparent 4px 6px,
-    rgba(220, 236, 255, 0.1) 6px 7px
+    rgba(220, 236, 255, 0.14) 6px 7px
   );
   pointer-events: none;
 }
@@ -962,19 +1067,41 @@ html.app-booting .app-shell {
   background: rgba(12, 16, 28, 0.36);
 }
 
-.showings-list:not(.is-single) .showing-card:hover::before,
-.showings-list:not(.is-single) .showing-card.is-expanded::before {
+.showing-card:hover .showing-flank--in-l,
+.showing-card.is-expanded .showing-flank--in-l {
+  border-color: rgba(36, 228, 238, 0.5);
+}
+
+.showing-card:hover .showing-flank--out-l,
+.showing-card.is-expanded .showing-flank--out-l {
+  border-color: rgba(36, 228, 238, 0.3);
+}
+
+.showing-card:hover .showing-flank--in-r,
+.showing-card.is-expanded .showing-flank--in-r {
+  border-color: rgba(36, 228, 238, 0.36);
+}
+
+.showing-card:hover .showing-flank--out-r,
+.showing-card.is-expanded .showing-flank--out-r {
+  border-color: rgba(220, 236, 255, 0.24);
+}
+
+.showing-card:hover::before,
+.showing-card.is-expanded::before {
   background: linear-gradient(
     to bottom,
-    rgba(36, 228, 238, 0.2) 0 1px,
+    rgba(36, 228, 238, 0.24) 0 1px,
     transparent 1px 3px,
-    rgba(36, 228, 238, 0.58) 3px 4px,
+    rgba(36, 228, 238, 0.62) 3px 4px,
     transparent 4px 6px,
-    rgba(36, 228, 238, 0.2) 6px 7px
+    rgba(36, 228, 238, 0.24) 6px 7px
   );
 }
 
 .showing-trigger {
+  position: relative;
+  z-index: 1;
   width: 100%;
   margin: 0;
   padding: 18px 22px 16px;
@@ -1087,6 +1214,8 @@ html.app-booting .app-shell {
 }
 
 .showing-collapse {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
@@ -1437,9 +1566,14 @@ html.app-booting .app-shell {
     padding: 18px 18px 12px;
   }
 
+  .creator-top {
+    gap: 22px;
+  }
+
   .creator-media {
     width: 68px;
     height: 68px;
+    margin-left: 3px;
   }
 
   .creator-foot {
@@ -1456,14 +1590,31 @@ html.app-booting .app-shell {
     height: 19px;
   }
 
-  .showings-list {
+  .showings-list,
+  .showings-list.is-single {
     padding-left: 0;
     gap: 8px;
   }
 
   .showings-list::before,
-  .showings-list:not(.is-single) .showing-card::before {
+  .showing-card::before {
     display: none;
+  }
+
+  .showing-flank--in-l {
+    transform: translate(-3.5px, -1px);
+  }
+
+  .showing-flank--in-r {
+    transform: translate(3.5px, 1px);
+  }
+
+  .showing-flank--out-l {
+    transform: translate(-7px, 1px);
+  }
+
+  .showing-flank--out-r {
+    transform: translate(7px, -1px);
   }
 
   .showing-trigger {
