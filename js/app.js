@@ -1174,16 +1174,6 @@
       var card = document.createElement("article");
       card.className = "showing-card glass-surface" + (isExpanded && hasBody ? " is-expanded" : "");
 
-      var flanks = document.createElement("span");
-      flanks.className = "showing-quantum-flanks";
-      flanks.setAttribute("aria-hidden", "true");
-      ["showing-flank--in-l", "showing-flank--in-r", "showing-flank--out-l", "showing-flank--out-r"].forEach(function (cls) {
-        var slice = document.createElement("span");
-        slice.className = "showing-flank " + cls;
-        flanks.appendChild(slice);
-      });
-      card.appendChild(flanks);
-
       var trigger = document.createElement(hasBody ? "button" : "div");
       trigger.className = "showing-trigger" + (hasBody ? "" : " showing-trigger--static");
       if (hasBody) {

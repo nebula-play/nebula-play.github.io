@@ -993,33 +993,21 @@ html.app-booting .app-shell {
 .showings-list::before {
   content: "";
   position: absolute;
-  left: 2px;
+  left: 6px;
   top: 27px;
   bottom: 27px;
-  width: 9px;
-  background: linear-gradient(
-    to right,
-    rgba(220, 236, 255, 0.14) 0 1px,
-    transparent 1px 4px,
-    rgba(36, 228, 238, 0.44) 4px 5px,
-    transparent 5px 8px,
-    rgba(220, 236, 255, 0.14) 8px 9px
-  );
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.16) 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.16) 100%);
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(36, 228, 238, 0.42) 0%, rgba(220, 236, 255, 0.16) 45%, rgba(220, 236, 255, 0.06) 100%);
   pointer-events: none;
 }
 
 .showings-list.is-single {
-  padding-left: 24px;
-  max-width: 800px;
+  padding-left: 0;
+  max-width: 760px;
 }
 
 .showings-list.is-single::before {
-  top: 6px;
-  bottom: 6px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, rgba(0, 0, 0, 0.65) 68%, transparent 100%);
+  display: none;
 }
 
 .showing-card {
@@ -1032,68 +1020,16 @@ html.app-booting .app-shell {
   transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
 }
 
-.showing-quantum-flanks {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.showing-flank {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid transparent;
-  transition: border-color 180ms var(--ease-out), opacity 180ms var(--ease-out);
-}
-
-.showing-flank--in-l {
-  border-color: rgba(36, 228, 238, 0.34);
-  background: rgba(36, 228, 238, 0.025);
-  transform: translate(-5px, -1px);
-  -webkit-mask-image: linear-gradient(to right, #000 0, #000 30px, transparent 58px);
-  mask-image: linear-gradient(to right, #000 0, #000 30px, transparent 58px);
-}
-
-.showing-flank--in-r {
-  border-color: rgba(220, 236, 255, 0.24);
-  background: rgba(220, 236, 255, 0.02);
-  transform: translate(5px, 1px);
-  -webkit-mask-image: linear-gradient(to left, #000 0, #000 30px, transparent 58px);
-  mask-image: linear-gradient(to left, #000 0, #000 30px, transparent 58px);
-}
-
-.showing-flank--out-l {
-  border-color: rgba(36, 228, 238, 0.2);
-  transform: translate(-10px, 1.5px);
-  -webkit-mask-image: linear-gradient(to right, #000 0, #000 18px, transparent 34px);
-  mask-image: linear-gradient(to right, #000 0, #000 18px, transparent 34px);
-}
-
-.showing-flank--out-r {
-  border-color: rgba(220, 236, 255, 0.14);
-  transform: translate(10px, -1.5px);
-  -webkit-mask-image: linear-gradient(to left, #000 0, #000 18px, transparent 34px);
-  mask-image: linear-gradient(to left, #000 0, #000 18px, transparent 34px);
-}
-
-.showing-card::before {
+.showings-list:not(.is-single) .showing-card::before {
   content: "";
   position: absolute;
   left: -18px;
-  top: 24px;
+  top: 27px;
   width: 17px;
-  height: 7px;
-  background: linear-gradient(
-    to bottom,
-    rgba(220, 236, 255, 0.14) 0 1px,
-    transparent 1px 3px,
-    rgba(220, 236, 255, 0.28) 3px 4px,
-    transparent 4px 6px,
-    rgba(220, 236, 255, 0.14) 6px 7px
-  );
+  height: 1px;
+  background: rgba(220, 236, 255, 0.16);
   pointer-events: none;
+  transition: background-color 180ms var(--ease-out);
 }
 
 .showing-card:hover {
@@ -1106,41 +1042,12 @@ html.app-booting .app-shell {
   background: rgba(12, 16, 28, 0.36);
 }
 
-.showing-card:hover .showing-flank--in-l,
-.showing-card.is-expanded .showing-flank--in-l {
-  border-color: rgba(36, 228, 238, 0.5);
-}
-
-.showing-card:hover .showing-flank--out-l,
-.showing-card.is-expanded .showing-flank--out-l {
-  border-color: rgba(36, 228, 238, 0.3);
-}
-
-.showing-card:hover .showing-flank--in-r,
-.showing-card.is-expanded .showing-flank--in-r {
-  border-color: rgba(36, 228, 238, 0.36);
-}
-
-.showing-card:hover .showing-flank--out-r,
-.showing-card.is-expanded .showing-flank--out-r {
-  border-color: rgba(220, 236, 255, 0.24);
-}
-
-.showing-card:hover::before,
-.showing-card.is-expanded::before {
-  background: linear-gradient(
-    to bottom,
-    rgba(36, 228, 238, 0.24) 0 1px,
-    transparent 1px 3px,
-    rgba(36, 228, 238, 0.62) 3px 4px,
-    transparent 4px 6px,
-    rgba(36, 228, 238, 0.24) 6px 7px
-  );
+.showings-list:not(.is-single) .showing-card:hover::before,
+.showings-list:not(.is-single) .showing-card.is-expanded::before {
+  background: rgba(36, 228, 238, 0.52);
 }
 
 .showing-trigger {
-  position: relative;
-  z-index: 1;
   width: 100%;
   margin: 0;
   padding: 18px 22px 16px;
@@ -1637,24 +1544,8 @@ html.app-booting .app-shell {
   }
 
   .showings-list::before,
-  .showing-card::before {
+  .showings-list:not(.is-single) .showing-card::before {
     display: none;
-  }
-
-  .showing-flank--in-l {
-    transform: translate(-3.5px, -1px);
-  }
-
-  .showing-flank--in-r {
-    transform: translate(3.5px, 1px);
-  }
-
-  .showing-flank--out-l {
-    transform: translate(-7px, 1px);
-  }
-
-  .showing-flank--out-r {
-    transform: translate(7px, -1px);
   }
 
   .showing-trigger {
