@@ -1015,9 +1015,7 @@ html.app-booting .app-shell {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: rgba(12, 16, 28, 0.22);
   contain: layout style;
-  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
 }
 
 .showings-list:not(.is-single) .showing-card::before {
@@ -1029,22 +1027,6 @@ html.app-booting .app-shell {
   height: 1px;
   background: rgba(220, 236, 255, 0.16);
   pointer-events: none;
-  transition: background-color 180ms var(--ease-out);
-}
-
-.showing-card:hover {
-  border-color: rgba(220, 236, 255, 0.24);
-  background: rgba(12, 16, 28, 0.3);
-}
-
-.showing-card.is-expanded {
-  border-color: var(--border-strong);
-  background: rgba(12, 16, 28, 0.36);
-}
-
-.showings-list:not(.is-single) .showing-card:hover::before,
-.showings-list:not(.is-single) .showing-card.is-expanded::before {
-  background: rgba(36, 228, 238, 0.52);
 }
 
 .showing-trigger {
@@ -1101,11 +1083,6 @@ html.app-booting .app-shell {
   font-weight: 500;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-  transition: color 160ms var(--ease-out);
-}
-
-.showing-card.is-expanded .showing-date {
   color: var(--accent-cyan);
 }
 
