@@ -198,21 +198,21 @@
   --bg-space: #04050a;
   --surface-glass: rgba(12, 16, 28, 0.28);
   --border-hairline: rgba(220, 236, 255, 0.14);
-  --border-strong: rgba(40, 224, 234, 0.36);
+  --border-strong: rgba(111, 219, 226, 0.34);
 
   --text-primary: #f3f6fb;
   --text-secondary: #d4deec;
   --text-muted: #8693aa;
 
-  --accent-cyan: #24e4ee;
+  --accent-cyan: #6fdbe2;
   --accent-amber: #ffa86c;
 
   --btn-bg: rgba(220, 236, 255, 0.08);
-  --btn-bg-hover: rgba(36, 228, 238, 0.16);
-  --btn-bg-active: rgba(36, 228, 238, 0.14);
+  --btn-bg-hover: rgba(111, 219, 226, 0.14);
+  --btn-bg-active: rgba(111, 219, 226, 0.13);
   --btn-border: rgba(220, 236, 255, 0.22);
-  --btn-border-hover: rgba(36, 228, 238, 0.56);
-  --btn-border-active: rgba(36, 228, 238, 0.52);
+  --btn-border-hover: rgba(111, 219, 226, 0.52);
+  --btn-border-active: rgba(111, 219, 226, 0.48);
   --btn-muted-bg: rgba(220, 236, 255, 0.06);
   --btn-muted-border: rgba(220, 236, 255, 0.16);
 
@@ -488,7 +488,7 @@ html.app-booting .app-shell {
 
 .lang-option.is-active {
   color: var(--accent-cyan);
-  background: rgba(36, 228, 238, 0.12);
+  background: rgba(111, 219, 226, 0.12);
 }
 
 /* Main Stage Viewport */
@@ -580,7 +580,7 @@ html.app-booting .app-shell {
   line-height: 1;
   letter-spacing: 0.14em;
   padding-left: 0.14em;
-  color: #59f0f7;
+  color: #7be3eb;
   animation: titleColorFlow 18s ease-in-out infinite;
   user-select: none;
   -webkit-user-select: none;
@@ -606,6 +606,15 @@ html.app-booting .app-shell {
   height: auto;
   display: block;
   overflow: visible;
+  isolation: isolate;
+}
+
+.nebula-superpos-cols {
+  isolation: isolate;
+}
+
+.nebula-superpos-col {
+  mix-blend-mode: plus-lighter;
 }
 
 .hero-title--solid {
@@ -615,7 +624,7 @@ html.app-booting .app-shell {
 
 @keyframes titleColorFlow {
   0%, 100% {
-    color: #59f0f7;
+    color: #7be3eb;
   }
   25% {
     color: #ffad70;
@@ -664,7 +673,7 @@ html.app-booting .app-shell {
 .inline-card-link {
   color: #8df5fa;
   text-decoration: none;
-  background: rgba(36, 228, 238, 0.15);
+  background: rgba(111, 219, 226, 0.14);
   border-radius: 4px;
   padding: 1px 5px;
   -webkit-box-decoration-break: clone;
@@ -699,7 +708,7 @@ html.app-booting .app-shell {
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  color: var(--text-muted);
+  color: var(--accent-cyan);
 }
 
 .about-card-title {
@@ -845,7 +854,7 @@ html.app-booting .app-shell {
   margin: 0 0 4px;
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  color: var(--text-muted);
+  color: var(--accent-cyan);
 }
 
 .creator-name {
@@ -932,7 +941,7 @@ html.app-booting .app-shell {
   top: 27px;
   bottom: 27px;
   width: 1px;
-  background: linear-gradient(to bottom, rgba(36, 228, 238, 0.42) 0%, rgba(220, 236, 255, 0.16) 45%, rgba(220, 236, 255, 0.06) 100%);
+  background: linear-gradient(to bottom, rgba(111, 219, 226, 0.36) 0%, rgba(220, 236, 255, 0.16) 45%, rgba(220, 236, 255, 0.06) 100%);
   pointer-events: none;
 }
 

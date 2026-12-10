@@ -719,8 +719,11 @@
       defs.appendChild(customText);
     }
 
-    var bodyFrag = document.createDocumentFragment();
+    var colsGroup = document.createElementNS(SVG_NS, "g");
+    colsGroup.setAttribute("class", "nebula-superpos-cols");
     var activeNodes = [];
+    var centerMinX = null;
+    var centerMaxX = null;
 
     for (var c = 0; c < COLS; c++) {
       var x0 = c * colW;
@@ -730,54 +733,78 @@
       var w = Math.pow(tVal, POWER);
       var dir = xc >= CX ? 1 : -1;
 
+      if (w === 0) {
+        if (centerMinX === null) centerMinX = x0;
+        centerMaxX = x0 + colW;
+        continue;
+      }
+
       var clipId = "nb-sp-col-" + c;
       var clipPath = document.createElementNS(SVG_NS, "clipPath");
       clipPath.id = clipId;
       var clipRect = document.createElementNS(SVG_NS, "rect");
-      clipRect.setAttribute("x", (x0 - 0.3).toFixed(1));
+      clipRect.setAttribute("x", x0.toFixed(4));
       clipRect.setAttribute("y", "-40");
-      clipRect.setAttribute("width", (colW + 0.6).toFixed(1));
+      clipRect.setAttribute("width", colW.toFixed(4));
       clipRect.setAttribute("height", String(H + 80));
       clipPath.appendChild(clipRect);
       defs.appendChild(clipPath);
 
       var group = document.createElementNS(SVG_NS, "g");
+      group.setAttribute("class", "nebula-superpos-col");
       group.setAttribute("clip-path", "url(#" + clipId + ")");
 
-      if (w === 0) {
-        var coreUse = document.createElementNS(SVG_NS, "use");
-        coreUse.setAttribute("href", "#nb-superpos-path");
-        coreUse.setAttribute("fill", "currentColor");
-        coreUse.setAttribute("fill-opacity", "1");
-        group.appendChild(coreUse);
-      } else {
-        for (var s = 0; s < STATES; s++) {
-          var norm = (s / (STATES - 1)) - 0.5;
-          var kx = (norm * 1.8 + dir * Math.abs(norm) * 0.6) * w;
-          var ky = Math.sin(norm * Math.PI * 2 + SEED) * 0.22 * w;
-          var op = (s === midIndex)
-            ? (1 - w * 0.65)
-            : (baseSideOpacity * Math.min(1, w * 1.4));
+      for (var s = 0; s < STATES; s++) {
+        var norm = (s / (STATES - 1)) - 0.5;
+        var kx = (norm * 1.8 + dir * Math.abs(norm) * 0.6) * w;
+        var ky = Math.sin(norm * Math.PI * 2 + SEED) * 0.22 * w;
+        var op = (s === midIndex)
+          ? (1 - w * 0.65)
+          : (baseSideOpacity * Math.min(1, w * 1.4));
 
-          var useEl = document.createElementNS(SVG_NS, "use");
-          useEl.setAttribute("href", "#nb-superpos-path");
-          useEl.setAttribute("fill", "currentColor");
-          useEl.setAttribute("fill-opacity", op.toFixed(3));
+        var useEl = document.createElementNS(SVG_NS, "use");
+        useEl.setAttribute("href", "#nb-superpos-path");
+        useEl.setAttribute("fill", "currentColor");
+        useEl.setAttribute("fill-opacity", op.toFixed(3));
 
-          var xform = svg.createSVGTransform();
-          xform.setTranslate(HERO_LOGO_CFG.BASE_AMP * kx, HERO_LOGO_CFG.BASE_AMP * ky);
-          useEl.transform.baseVal.initialize(xform);
+        var xform = svg.createSVGTransform();
+        xform.setTranslate(HERO_LOGO_CFG.BASE_AMP * kx, HERO_LOGO_CFG.BASE_AMP * ky);
+        useEl.transform.baseVal.initialize(xform);
 
-          group.appendChild(useEl);
-          activeNodes.push({ xform: xform, kx: kx, ky: ky });
-        }
+        group.appendChild(useEl);
+        activeNodes.push({ xform: xform, kx: kx, ky: ky });
       }
 
-      bodyFrag.appendChild(group);
+      colsGroup.appendChild(group);
+    }
+
+    if (centerMinX !== null) {
+      var centerClipId = "nb-sp-col-center";
+      var centerClip = document.createElementNS(SVG_NS, "clipPath");
+      centerClip.id = centerClipId;
+      var centerRect = document.createElementNS(SVG_NS, "rect");
+      centerRect.setAttribute("x", centerMinX.toFixed(4));
+      centerRect.setAttribute("y", "-40");
+      centerRect.setAttribute("width", (centerMaxX - centerMinX).toFixed(4));
+      centerRect.setAttribute("height", String(H + 80));
+      centerClip.appendChild(centerRect);
+      defs.appendChild(centerClip);
+
+      var centerGroup = document.createElementNS(SVG_NS, "g");
+      centerGroup.setAttribute("class", "nebula-superpos-col");
+      centerGroup.setAttribute("clip-path", "url(#" + centerClipId + ")");
+
+      var coreUse = document.createElementNS(SVG_NS, "use");
+      coreUse.setAttribute("href", "#nb-superpos-path");
+      coreUse.setAttribute("fill", "currentColor");
+      coreUse.setAttribute("fill-opacity", "1");
+      centerGroup.appendChild(coreUse);
+
+      colsGroup.appendChild(centerGroup);
     }
 
     svg.appendChild(defs);
-    svg.appendChild(bodyFrag);
+    svg.appendChild(colsGroup);
     return { svg: svg, nodes: activeNodes, isRuWide: !!(preset && preset.ruWide) || (!preset && titleText.length > 8) };
   }
 
