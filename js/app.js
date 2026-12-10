@@ -923,7 +923,15 @@
           "creator-photo-echo creator-photo-echo--t-out-2",
           "creator-photo-echo creator-photo-echo--t-out-1",
           "creator-photo-echo creator-photo-echo--b-out-2",
-          "creator-photo-echo creator-photo-echo--b-out-1"
+          "creator-photo-echo creator-photo-echo--b-out-1",
+          "creator-photo-echo creator-photo-echo--l-in-1",
+          "creator-photo-echo creator-photo-echo--l-in-2",
+          "creator-photo-echo creator-photo-echo--r-in-1",
+          "creator-photo-echo creator-photo-echo--r-in-2",
+          "creator-photo-echo creator-photo-echo--t-in-1",
+          "creator-photo-echo creator-photo-echo--t-in-2",
+          "creator-photo-echo creator-photo-echo--b-in-1",
+          "creator-photo-echo creator-photo-echo--b-in-2"
         ];
         echoClasses.forEach(function (cls) {
           var echoImg = document.createElement("img");

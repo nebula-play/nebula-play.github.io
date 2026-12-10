@@ -836,6 +836,70 @@ html.app-booting .app-shell {
   opacity: 0.22;
 }
 
+.creator-photo-echo--l-in-1 {
+  z-index: 4;
+  transform: translate(3.8%, -0.8%);
+  opacity: 0.44;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+}
+
+.creator-photo-echo--l-in-2 {
+  z-index: 5;
+  transform: translate(6.8%, 1.2%);
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+}
+
+.creator-photo-echo--r-in-1 {
+  z-index: 4;
+  transform: translate(-3.8%, 0.8%);
+  opacity: 0.44;
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+}
+
+.creator-photo-echo--r-in-2 {
+  z-index: 5;
+  transform: translate(-6.8%, -1.2%);
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+}
+
+.creator-photo-echo--t-in-1 {
+  z-index: 4;
+  transform: translate(0.8%, 3.8%);
+  opacity: 0.44;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+}
+
+.creator-photo-echo--t-in-2 {
+  z-index: 5;
+  transform: translate(-1.2%, 6.8%);
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+}
+
+.creator-photo-echo--b-in-1 {
+  z-index: 4;
+  transform: translate(-0.8%, -3.8%);
+  opacity: 0.44;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+  mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
+}
+
+.creator-photo-echo--b-in-2 {
+  z-index: 5;
+  transform: translate(1.2%, -6.8%);
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+  mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+}
+
 .creator-monogram {
   position: relative;
   z-index: 2;
