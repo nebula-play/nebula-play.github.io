@@ -201,8 +201,9 @@
   if (reducedMotionQuery.addEventListener) {
     reducedMotionQuery.addEventListener("change", function (e) {
       reducedMotion = e.matches;
-      if (!reducedMotion && !rafId && !document.hidden) {
+      if (!reducedMotion && !rafId && !frameTimer && !document.hidden) {
         lastTick = performance.now();
+        lastRender = 0;
         rafId = requestAnimationFrame(render);
       }
     });
@@ -238,7 +239,7 @@
   }
 
   function scheduleLoop() {
-    if (!reducedMotion && !rafId && !document.hidden) {
+    if (!reducedMotion && !rafId && !frameTimer && !document.hidden) {
       lastTick = performance.now();
       rafId = requestAnimationFrame(render);
     }
@@ -265,6 +266,32 @@
   var lastTick = performance.now();
   var lastRender = 0;
   var rafId = null;
+  var frameTimer = null;
+
+  function cancelScheduledFrame() {
+    if (frameTimer) {
+      clearTimeout(frameTimer);
+      frameTimer = null;
+    }
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function scheduleNextFrame(delayMs) {
+    if (reducedMotion || document.hidden || rafId || frameTimer) return;
+    if (delayMs > 1) {
+      frameTimer = setTimeout(function () {
+        frameTimer = null;
+        if (!reducedMotion && !document.hidden && !rafId) {
+          rafId = requestAnimationFrame(render);
+        }
+      }, delayMs);
+    } else {
+      rafId = requestAnimationFrame(render);
+    }
+  }
 
   function drawFrame(timeSec) {
     gl.uniform1f(uniforms.time, timeSec);
@@ -277,8 +304,9 @@
     rafId = null;
 
     /* Gentle ~30fps cap keeps all devices silky smooth & cool */
-    if (now - lastRender < 32 && !reducedMotion) {
-      if (!document.hidden) rafId = requestAnimationFrame(render);
+    var sinceLast = now - lastRender;
+    if (lastRender && sinceLast < 32 && !reducedMotion) {
+      scheduleNextFrame(32 - sinceLast);
       return;
     }
     lastRender = now;
@@ -306,28 +334,23 @@
     drawFrame(elapsedTime);
 
     if (!reducedMotion && !document.hidden && moving) {
-      rafId = requestAnimationFrame(render);
+      scheduleNextFrame(32);
     }
   }
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    } else if (!reducedMotion && !rafId) {
+      cancelScheduledFrame();
+    } else if (!reducedMotion && !rafId && !frameTimer) {
       lastTick = performance.now();
+      lastRender = 0;
       rafId = requestAnimationFrame(render);
     }
   });
 
   canvas.addEventListener("webglcontextlost", function (e) {
     e.preventDefault();
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
+    cancelScheduledFrame();
     canvas.style.display = "none";
   });
 
@@ -336,8 +359,9 @@
     uploadStaticUniforms();
     resize();
     drawFrame(elapsedTime);
-    if (!reducedMotion && !rafId && !document.hidden) {
+    if (!reducedMotion && !rafId && !frameTimer && !document.hidden) {
       lastTick = performance.now();
+      lastRender = 0;
       rafId = requestAnimationFrame(render);
     }
   });
@@ -360,10 +384,10 @@
       state.violetColor = hexToRgbNorm(cfg.violetColor, state.violetColor);
       state.roseColor = hexToRgbNorm(cfg.roseColor, state.roseColor);
       uploadStaticUniforms();
-      if (reducedMotion) {
+      if (!document.hidden) {
         drawFrame(elapsedTime);
-      } else {
-        drawFrame(elapsedTime);
+      }
+      if (!reducedMotion) {
         scheduleLoop();
       }
     },

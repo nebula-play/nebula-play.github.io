@@ -196,13 +196,13 @@
 
 :root {
   --bg-space: #04050a;
-  --surface-glass: rgba(12, 16, 28, 0.28);
+  --surface-glass: rgba(12, 16, 28, 0.4);
   --border-hairline: rgba(220, 236, 255, 0.14);
   --border-strong: rgba(72, 221, 231, 0.35);
 
   --text-primary: #f3f6fb;
   --text-secondary: #d4deec;
-  --text-muted: #8693aa;
+  --text-muted: #96a4bc;
 
   --accent-cyan: #48dde7;
   --accent-amber: #ffa86c;
@@ -500,11 +500,26 @@ html.app-booting .app-shell {
   align-items: center;
   padding: 30px 24px 0;
   overflow-y: auto;
-  scrollbar-width: none;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(220, 236, 255, 0.18) transparent;
 }
 
 .stage-viewport::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+}
+
+.stage-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.stage-viewport::-webkit-scrollbar-thumb {
+  background: rgba(220, 236, 255, 0.18);
+  border-radius: 999px;
+}
+
+.stage-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(72, 221, 231, 0.38);
 }
 
 .stage-panel {
@@ -773,8 +788,7 @@ html.app-booting .app-shell {
   background: radial-gradient(circle at 35% 30%, rgba(242, 107, 41, 0.22), rgba(40, 224, 234, 0.16) 60%, rgba(12, 16, 28, 0.94));
 }
 
-.creator-photo-core,
-.creator-photo-echo {
+.creator-photo-core {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -782,122 +796,28 @@ html.app-booting .app-shell {
   object-fit: cover;
   border-radius: var(--radius-md);
   pointer-events: none;
-}
-
-.creator-photo-core {
   z-index: 3;
 }
 
-.creator-photo-echo--l-out-1 {
-  z-index: 2;
-  transform: translate(-5.5%, 1.4%);
-  opacity: 0.46;
+.creator-photo-echo-canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
 }
 
-.creator-photo-echo--l-out-2 {
+.creator-photo-echo-canvas--out {
+  inset: -14%;
+  width: 128%;
+  height: 128%;
   z-index: 1;
-  transform: translate(-11%, -1.8%);
-  opacity: 0.22;
 }
 
-.creator-photo-echo--r-out-1 {
-  z-index: 2;
-  transform: translate(5.5%, -1.4%);
-  opacity: 0.46;
-}
-
-.creator-photo-echo--r-out-2 {
-  z-index: 1;
-  transform: translate(11%, 1.8%);
-  opacity: 0.22;
-}
-
-.creator-photo-echo--t-out-1 {
-  z-index: 2;
-  transform: translate(-1.4%, -5.5%);
-  opacity: 0.46;
-}
-
-.creator-photo-echo--t-out-2 {
-  z-index: 1;
-  transform: translate(1.8%, -11%);
-  opacity: 0.22;
-}
-
-.creator-photo-echo--b-out-1 {
-  z-index: 2;
-  transform: translate(1.4%, 5.5%);
-  opacity: 0.46;
-}
-
-.creator-photo-echo--b-out-2 {
-  z-index: 1;
-  transform: translate(-1.8%, 11%);
-  opacity: 0.22;
-}
-
-.creator-photo-echo--l-in-1 {
+.creator-photo-echo-canvas--in {
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 4;
-  transform: translate(3.8%, -0.8%);
-  opacity: 0.44;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-}
-
-.creator-photo-echo--l-in-2 {
-  z-index: 5;
-  transform: translate(6.8%, 1.2%);
-  opacity: 0.22;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
-}
-
-.creator-photo-echo--r-in-1 {
-  z-index: 4;
-  transform: translate(-3.8%, 0.8%);
-  opacity: 0.44;
-  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-}
-
-.creator-photo-echo--r-in-2 {
-  z-index: 5;
-  transform: translate(-6.8%, -1.2%);
-  opacity: 0.22;
-  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
-  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
-}
-
-.creator-photo-echo--t-in-1 {
-  z-index: 4;
-  transform: translate(0.8%, 3.8%);
-  opacity: 0.44;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-}
-
-.creator-photo-echo--t-in-2 {
-  z-index: 5;
-  transform: translate(-1.2%, 6.8%);
-  opacity: 0.22;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
-  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
-}
-
-.creator-photo-echo--b-in-1 {
-  z-index: 4;
-  transform: translate(-0.8%, -3.8%);
-  opacity: 0.44;
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-  mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.48) 12%, transparent 22%);
-}
-
-.creator-photo-echo--b-in-2 {
-  z-index: 5;
-  transform: translate(1.2%, -6.8%);
-  opacity: 0.22;
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
-  mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.95) 3.5%, rgba(0, 0, 0, 0.45) 14%, transparent 27%);
+  border-radius: var(--radius-md);
 }
 
 .creator-monogram {
@@ -1372,7 +1292,7 @@ html.app-booting .app-shell {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 320;
+  z-index: 700;
   pointer-events: none;
   max-width: min(260px, calc(100vw - 24px));
   padding: 5px 10px;
@@ -1389,7 +1309,9 @@ html.app-booting .app-shell {
   line-height: 1.35;
   letter-spacing: 0.015em;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  visibility: hidden;
   opacity: 0;
   transform: translate3d(0, 4px, 0);
   transition: opacity 130ms var(--ease-out), transform 130ms var(--ease-out);
@@ -1400,6 +1322,7 @@ html.app-booting .app-shell {
 }
 
 .nebula-tooltip.is-visible {
+  visibility: visible;
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }

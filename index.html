@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NEBULA — A Metaphysical Sci-Fi Play by Alex Terex</title>
   <meta name="description" content="Inspired by Ray Bradbury. A metaphysical dramedy about two parents, a quantumograph malfunction, and a child born as a cloud of probability.">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/favicon.svg?v=5">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=5">
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=5">
-  <link rel="shortcut icon" href="favicon.ico?v=5">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=5">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/favicon.svg?v=1797716281547">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=6">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png?v=6">
+  <link rel="shortcut icon" href="favicon.ico?v=1797716281547">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=1797716281547">
   <link rel="canonical" href="https://nebula-play.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NEBULA">
@@ -29,9 +29,9 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https:; media-src 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none';">
 
-  <link rel="preload" href="css/style.css?v=1796925628399" as="style">
-  <link rel="stylesheet" href="css/style.css?v=1796925628399">
-  <script src="js/boot.js?v=1796925628399"></script>
+  <link rel="preload" href="css/style.css?v=1797716281547" as="style">
+  <link rel="stylesheet" href="css/style.css?v=1797716281547">
+  <script src="js/boot.js?v=1797716281547"></script>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
   <div class="nebula-fallback" aria-hidden="true"></div>
@@ -47,9 +47,9 @@
     <header class="site-header" id="site-header">
       <div class="header-inner">
         <nav class="site-nav" role="tablist" aria-label="Sections">
-          <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-view-target="overview" data-i18n="nav.overview">The Play</button>
-          <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view-target="creators" data-i18n="nav.creators">Creators</button>
-          <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view-target="showings" data-i18n="nav.showings">News</button>
+          <button type="button" id="tab-overview" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="view-overview" tabindex="0" data-view-target="overview" data-i18n="nav.overview">The Play</button>
+          <button type="button" id="tab-creators" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-creators" tabindex="-1" data-view-target="creators" data-i18n="nav.creators">Creators</button>
+          <button type="button" id="tab-showings" class="nav-tab" role="tab" aria-selected="false" aria-controls="view-showings" tabindex="-1" data-view-target="showings" data-i18n="nav.showings">News</button>
         </nav>
 
         <div class="lang-dropdown" id="lang-dropdown">
@@ -67,7 +67,7 @@
       </div>
     </header>
 
-    <main class="stage-viewport">
+    <main class="stage-viewport" tabindex="-1">
       <!-- THE PLAY (OVERVIEW + 3 CARDS) -->
       <section class="stage-panel is-active" id="view-overview" role="tabpanel" aria-labelledby="hero-title">
         <div class="hero-stage">
@@ -80,14 +80,14 @@
       </section>
 
       <!-- CREATORS -->
-      <section class="stage-panel" id="view-creators" role="tabpanel" hidden>
+      <section class="stage-panel" id="view-creators" role="tabpanel" aria-labelledby="tab-creators" hidden>
         <div class="panel-inner">
           <div class="creators-list" id="creators-list"></div>
         </div>
       </section>
 
       <!-- SHOWINGS -->
-      <section class="stage-panel" id="view-showings" role="tabpanel" hidden>
+      <section class="stage-panel" id="view-showings" role="tabpanel" aria-labelledby="tab-showings" hidden>
         <div class="panel-inner">
           <div class="showings-list" id="showings-list"></div>
         </div>
@@ -110,7 +110,8 @@
 
   <div id="site-toast" class="site-toast" role="status" aria-live="polite"></div>
 
-  <script src="js/nebula.js?v=1796925628399" defer></script>
-  <script src="js/app.js?v=1796925628399" defer></script>
+  <script src="js/shared.js?v=1797716281547" defer></script>
+  <script src="js/nebula.js?v=1797716281547" defer></script>
+  <script src="js/app.js?v=1797716281547" defer></script>
 </body>
 </html>
